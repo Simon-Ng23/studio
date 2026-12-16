@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-hub-page="true">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f6f2">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Studio Hub">
+  <title>Personal Studio Hub · 个人兴趣工坊</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+  <link rel="apple-touch-icon" href="./assets/icon.svg">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <script src="./shared/hub-nav.js" data-hub-page="true"></script>
+  <script src="./shared/studio-storage.js"></script>
+  <style>
+    :root {
+      --bg: #f7f6f2;
+      --surface: #ffffff;
+      --surface-subtle: #f1efe9;
+      --text: #18181b;
+      --text-muted: #52525b;
+      --text-faint: #71717a;
+      --border: rgba(24, 24, 27, 0.10);
+      --border-strong: rgba(24, 24, 27, 0.18);
+      --accent: #18181b;
+      --accent-fg: #ffffff;
+      --accent-warm: #c2593f;
+      --ok-bg: rgba(22, 163, 74, 0.10);
+      --ok-fg: #15803d;
+      --pending-bg: rgba(24, 24, 27, 0.06);
+      --pending-fg: #52525b;
+      --shadow-sm: 0 1px 2px rgba(24, 24, 27, 0.04);
+      --shadow-md: 0 10px 30px rgba(24, 24, 27, 0.06);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #111214;
+      --surface: #181a1e;
+      --surface-subtle: #202329;
+      --text: #f4f4f5;
+      --text-muted: #a1a1aa;
+      --text-faint: #71717a;
+      --border: rgba(255, 255, 255, 0.10);
+      --border-strong: rgba(255, 255, 255, 0.20);
+      --accent: #f4f4f5;
+      --accent-fg: #111214;
+      --accent-warm: #e07a5f;
+      --ok-bg: rgba(34, 197, 94, 0.14);
+      --ok-fg: #4ade80;
+      --pending-bg: rgba(255, 255, 255, 0.08);
+      --pending-fg: #a1a1aa;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.42);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.55;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .page {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding:
+        calc(28px + env(safe-area-inset-top, 0px))
+        calc(20px + env(safe-area-inset-right, 0px))
+        calc(56px + env(safe-area-inset-bottom, 0px))
+        calc(20px + env(safe-area-inset-left, 0px));
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: clamp(22px, 3vw, 28px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      margin: 4px 0 0;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 500;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease;
+      box-shadow: var(--shadow-sm);
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-fg);
+      border-color: transparent;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.92;
+      border-color: transparent;
+    }
+
+    /* Section title */
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 0 0 14px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      color: var(--text-muted);
+    }
+
+    .section-meta {
+      font-size: 12.5px;
+      color: var(--text-faint);
+    }
+
+    /* Studio Grid */
+    .studio-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    @media (max-width: 960px) {
+      .studio-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 600px) {
+      .studio-grid {
+        grid-template-columns: 1fr;
+      }
+      .header {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .header-actions {
+        justify-content: flex-start;
+      }
+    }
+
+    .studio-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 20px;
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      text-decoration: none;
+      color: inherit;
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+
+    .studio-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--border-strong);
+    }
+
+    .studio-card[data-ready="false"] {
+      opacity: 0.88;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .studio-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: var(--surface-subtle);
+      font-size: 18px;
+      border: 1px solid var(--border);
+    }
+
+    .status-pill {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--pending-bg);
+      color: var(--pending-fg);
+      white-space: nowrap;
+    }
+
+    .status-pill.ready {
+      background: var(--ok-bg);
+      color: var(--ok-fg);
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+    }
+
+    .card-sub {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      color: var(--text-faint);
+    }
+
+    .card-desc {
+      margin: 10px 0 0;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    .card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-faint);
+    }
+
+    .card-enter {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    /* Data & Backup Center */
+    .backup-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .backup-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .backup-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 650;
+    }
+
+    .backup-desc {
+      margin: 6px 0 0;
+      font-size: 13.5px;
+      color: var(--text-muted);
+      max-width: 640px;
+    }
+
+    .backup-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    @media (max-width: 720px) {
+      .stats-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .stat-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-faint);
+    }
+
+    .stat-val {
+      margin-top: 4px;
+      font-size: 18px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .archive-note {
+      margin: 16px 0 0;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      font-size: 12.5px;
+      color: var(--text-muted);
+      border-left: 3px solid var(--accent-warm);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%) translateY(16px);
+      background: var(--accent);
+      color: var(--accent-fg);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 500;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      z-index: 200;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 300;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 560px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .modal h3 {
+      margin: 0 0 6px;
+      font-size: 18px;
+    }
+
+    .modal-meta {
+      font-size: 12.5px;
+      color: var(--text-faint);
+      margin-bottom: 14px;
+    }
+
+    .import-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 14px 0;
+    }
+
+    .import-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .import-item label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mode-group {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin: 14px 0;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .mode-group label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="header">
+      <div class="brand">
+        <img class="brand-icon" src="./assets/icon.svg" alt="Personal Studio Hub">
+        <div>
+          <h1 class="brand-title">Personal Studio Hub</h1>
+          <p class="brand-sub">个人兴趣工坊 · 纯静态多端工作台（Mac / iPad / iPhone）</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn" id="theme-toggle-btn">◐ 跟随系统</button>
+      </div>
+    </header>
+
+    <div class="section-head">
+      <h2 class="section-title">兴趣工坊（5）</h2>
+      <span class="section-meta">纯静态运行 · 本地优先存储</span>
+    </div>
+
+    <section class="studio-grid" id="studio-grid" aria-label="工坊入口列表"></section>
+
+    <section class="backup-panel" aria-label="数据与备份中心">
+      <div class="backup-top">
+        <div>
+          <h2 class="backup-title">数据与全站备份中心</h2>
+          <p class="backup-desc">
+            所有工坊状态默认保存在当前设备浏览器（localStorage + IndexedDB），支持离线运行与跨设备 JSON 迁移。
+          </p>
+        </div>
+        <div class="backup-actions">
+          <button type="button" class="btn btn-primary" id="export-btn">⬇ 一键导出全站 JSON 备份</button>
+          <button type="button" class="btn" id="import-trigger-btn">⬆ 导入 JSON 备份</button>
+          <input type="file" id="import-file-input" class="sr-only" accept=".json,application/json">
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="stat-label">已存数据条目</div>
+          <div class="stat-val" id="stat-items">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">轻量预览图</div>
+          <div class="stat-val" id="stat-media">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">估算占用体积</div>
+          <div class="stat-val" id="stat-bytes">0 KB</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">存储引擎</div>
+          <div class="stat-val" style="font-size: 14px; line-height: 27px;">Local + IDB</div>
+        </div>
+      </div>
+
+      <p class="archive-note">
+        提示：大体积原图建议统一归档于 Mac mini 外置 SSD；网页端与移动端仅在本地 IndexedDB 与 JSON 备份中保留自动压缩后的轻量预览图，以保证全站备份轻快可靠。
+      </p>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <div class="modal-backdrop" id="import-modal" role="dialog" aria-modal="true" aria-labelledby="import-modal-title">
+    <div class="modal">
+      <h3 id="import-modal-title">导入 JSON 备份预览</h3>
+      <div class="modal-meta" id="import-modal-meta"></div>
+      <div class="import-list" id="import-studio-list"></div>
+      <div class="mode-group">
+        <label>
+          <input type="radio" name="import-mode" value="merge" checked>
+          合并（保留较新时间戳，补充缺失项）
+        </label>
+        <label>
+          <input type="radio" name="import-mode" value="overwrite">
+          覆盖（清空所选工坊现有本地数据后恢复）
+        </label>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="import-cancel-btn">取消</button>
+        <button type="button" class="btn btn-primary" id="import-confirm-btn">确认导入</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var STUDIOS = [
+        {
+          id: 'jianghu',
+          name: 'Jianghu Studio',
+          cnName: '寒汀行·山河卷',
+          badge: '🏔',
+          href: './jianghu/index.html',
+          phase: 'Phase 1',
+          ready: false,
+          desc: '纯静态文字江湖模拟，支持本地自动存档与弟子立绘展示。'
+        },
+        {
+          id: 'werewolf',
+          name: 'Werewolf-Studio',
+          cnName: '狼人杀工作室',
+          badge: '🐺',
+          href: './werewolf/index.html',
+          phase: 'Phase 1',
+          ready: false,
+          desc: '狼人杀角色配置与板子推演工作台，内含完整角色立绘。'
+        },
+        {
+          id: 'hearthstone',
+          name: 'Hearthstone-Studio',
+          cnName: '炉石研究工具',
+          badge: '🃏',
+          href: './hearthstone/index.html',
+          phase: 'Phase 2',
+          ready: false,
+          desc: '标准/狂野卡牌快照检索、套牌代码校验与个人收藏管理。'
+        },
+        {
+          id: 'fragrance',
+          name: 'Fragrance-Studio',
+          cnName: '个人香水档案馆',
+          badge: '🧴',
+          href: './fragrance/index.html',
+          phase: 'Phase 3',
+          ready: false,
+          desc: '香调资料库、试香笔记与轻量压缩实拍预览图本地归档。'
+        },
+        {
+          id: 'astrology',
+          name: 'Astrology-Studio',
+          cnName: '个人占星工作室',
+          badge: '✨',
+          href: './astrology/index.html',
+          phase: 'Phase 3',
+          ready: false,
+          desc: '浏览器离线本命盘/行运计算、星盘记录与私有书库检索。'
+        }
+      ];
+
+      var STUDIO_LABELS = {
+        hub: 'Hub 设置',
+        jianghu: 'Jianghu Studio',
+        werewolf: 'Werewolf-Studio',
+        hearthstone: 'Hearthstone-Studio',
+        fragrance: 'Fragrance-Studio',
+        astrology: 'Astrology-Studio'
+      };
+
+      var gridEl = document.getElementById('studio-grid');
+      var themeBtn = document.getElementById('theme-toggle-btn');
+      var exportBtn = document.getElementById('export-btn');
+      var importTriggerBtn = document.getElementById('import-trigger-btn');
+      var importFileInput = document.getElementById('import-file-input');
+      var importModal = document.getElementById('import-modal');
+      var importMetaEl = document.getElementById('import-modal-meta');
+      var importListEl = document.getElementById('import-studio-list');
+      var importCancelBtn = document.getElementById('import-cancel-btn');
+      var importConfirmBtn = document.getElementById('import-confirm-btn');
+      var toastEl = document.getElementById('toast');
+
+      var toastTimer = null;
+      var pendingInspection = null;
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastEl.classList.remove('show');
+        }, 2800);
+      }
+
+      function formatBytes(bytes) {
+        if (!bytes || bytes < 1024) return (bytes || 0) + ' B';
+        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+        return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+      }
+
+      function syncThemeButton() {
+        if (!window.HubNav) return;
+        var mode = window.HubNav.getThemeMode();
+        var icon = mode === 'light' ? '☀' : (mode === 'dark' ? '☾' : '◐');
+        themeBtn.textContent = icon + ' ' + window.HubNav.getThemeLabel(mode);
+      }
+
+      themeBtn.addEventListener('click', function () {
+        if (window.HubNav) {
+          window.HubNav.cycleTheme();
+          syncThemeButton();
+        }
+      });
+
+      window.addEventListener('studio:theme-change', syncThemeButton);
+
+      function renderCards(stats) {
+        gridEl.innerHTML = '';
+        STUDIOS.forEach(function (studio) {
+          var sStats = stats && stats.studios && stats.studios[studio.id];
+          var itemCount = sStats ? sStats.totalItems : 0;
+
+          var card = document.createElement('a');
+          card.className = 'studio-card';
+          card.href = studio.ready ? studio.href : '#';
+          card.setAttribute('data-ready', studio.ready ? 'true' : 'false');
+
+          card.innerHTML = [
+            '<div>',
+            '  <div class="card-top">',
+            '    <span class="studio-badge">' + studio.badge + '</span>',
+            '    <span class="status-pill ' + (studio.ready ? 'ready' : '') + '">' +
+              (studio.ready ? '已就绪' : studio.phase + ' 待迁入') +
+            '</span>',
+            '  </div>',
+            '  <h3 class="card-title">' + studio.name + '</h3>',
+            '  <div class="card-sub">' + studio.cnName + '</div>',
+            '  <p class="card-desc">' + studio.desc + '</p>',
+            '</div>',
+            '<div class="card-foot">',
+            '  <span>本地记录：' + itemCount + ' 项</span>',
+            '  <span class="card-enter">' + (studio.ready ? '进入工坊 →' : '查看阶段') + '</span>',
+            '</div>'
+          ].join('');
+
+          card.addEventListener('click', function (ev) {
+            if (!studio.ready) {
+              ev.preventDefault();
+              showToast(studio.name + ' 将在 ' + studio.phase + ' 迁入当前静态 Hub');
+            }
+          });
+
+          gridEl.appendChild(card);
+        });
+      }
+
+      function refreshStats() {
+        if (!window.StudioStorage) {
+          renderCards(null);
+          return;
+        }
+        window.StudioStorage.getStorageStats().then(function (stats) {
+          document.getElementById('stat-items').textContent = String(stats.totalItems);
+          document.getElementById('stat-media').textContent = String(stats.totalMedia);
+          document.getElementById('stat-bytes').textContent = formatBytes(stats.totalBytes);
+          renderCards(stats);
+        }).catch(function () {
+          renderCards(null);
+        });
+      }
+
+      exportBtn.addEventListener('click', function () {
+        if (!window.StudioStorage) return;
+        window.StudioStorage.downloadBackup().then(function () {
+          showToast('已导出全站 JSON 备份');
+        }).catch(function (err) {
+          showToast('导出失败：' + (err && err.message ? err.message : '未知错误'));
+        });
+      });
+
+      importTriggerBtn.addEventListener('click', function () {
+        importFileInput.value = '';
+        importFileInput.click();
+      });
+
+      importFileInput.addEventListener('change', function () {
+        var file = importFileInput.files && importFileInput.files[0];
+        if (!file || !window.StudioStorage) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          window.StudioStorage.inspectBackup(String(reader.result || '')).then(function (info) {
+            if (!info.valid) {
+              showToast('备份校验失败：' + info.error);
+              return;
+            }
+            pendingInspection = info;
+            openImportModal(info);
+          });
+        };
+        reader.readAsText(file, 'utf-8');
+      });
+
+      function openImportModal(info) {
+        var exportedTime = info.exportedAt ? new Date(info.exportedAt).toLocaleString('zh-CN') : '未知时间';
+        importMetaEl.textContent = '导出时间：' + exportedTime + ' · 共 ' + info.totalItems + ' 项（' + formatBytes(info.totalBytes) + '）';
+        importListEl.innerHTML = '';
+
+        Object.keys(info.studios).forEach(function (id) {
+          var s = info.studios[id];
+          var total = s.kvCount + s.recordCount + s.mediaCount;
+          var row = document.createElement('div');
+          row.className = 'import-item';
+          row.innerHTML = [
+            '<label>',
+            '  <input type="checkbox" name="import-studio" value="' + id + '" ' + (total > 0 ? 'checked' : '') + '>',
+            '  <span>' + (STUDIO_LABELS[id] || id) + '</span>',
+            '</label>',
+            '<span style="color: var(--text-faint);">' +
+              total + ' 项' + (s.conflicts > 0 ? '（' + s.conflicts + ' 项冲突）' : '') +
+            '</span>'
+          ].join('');
+          importListEl.appendChild(row);
+        });
+
+        importModal.classList.add('open');
+      }
+
+      function closeImportModal() {
+        importModal.classList.remove('open');
+        pendingInspection = null;
+      }
+
+      importCancelBtn.addEventListener('click', closeImportModal);
+      importModal.addEventListener('click', function (ev) {
+        if (ev.target === importModal) closeImportModal();
+      });
+
+      importConfirmBtn.addEventListener('click', function () {
+        if (!pendingInspection || !window.StudioStorage) return;
+        var checked = Array.prototype.slice.call(
+          importListEl.querySelectorAll('input[name="import-studio"]:checked')
+        ).map(function (el) { return el.value; });
+
+        if (checked.length === 0) {
+          showToast('请至少选择一个要恢复的工坊');
+          return;
+        }
+
+        var modeEl = document.querySelector('input[name="import-mode"]:checked');
+        var mode = modeEl ? modeEl.value : 'merge';
+
+        window.StudioStorage.importBackup(pendingInspection, {
+          studios: checked,
+          mode: mode
+        }).then(function (report) {
+          closeImportModal();
+          refreshStats();
+          showToast('恢复完成：写入 ' + (report.kvWritten + report.recordsWritten + report.mediaWritten) + ' 项');
+        }).catch(function (err) {
+          showToast('导入失败：' + (err && err.message ? err.message : '未知错误'));
+        });
+      });
+
+      syncThemeButton();
+      refreshStats();
+    })();
+  </script>
+</body>
+</html>
