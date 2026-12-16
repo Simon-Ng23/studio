@@ -94,7 +94,8 @@ function cleanRecord(value, product = false) {
       rating,
       acquired: cleanDate(value.acquired),
       started: cleanDate(value.started),
-      ended: cleanDate(value.ended)
+      ended: cleanDate(value.ended),
+      ssdPath: cleanStr(value.ssdPath, 500)
     });
     requireValue(!record.started || !record.ended || record.started <= record.ended, '使用结束日期须晚于开始日期。');
   }
@@ -228,7 +229,10 @@ async function storeCompressedPhotos(entryId, files) {
   const stored = [];
   for (const pair of files) {
     const src = pair.file instanceof Blob ? pair.file : pair.thumb;
-    const compressed = await window.StudioStorage.compressImage(src);
+    const compressed = await window.StudioStorage.compressImage(src, {
+      maxEdge: 800,
+      maxBytes: 100 * 1024
+    });
     const photoId = crypto.randomUUID();
     const mediaKey = `${entryId}/${photoId}`;
     await window.StudioStorage.putMedia('fragrance', mediaKey, compressed);

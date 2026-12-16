@@ -73,7 +73,7 @@ export function collectionCsv(entries) {
     ['series', '系列'], ['status', '状态'], ['rating', '评分'], ['family', '香调家族'], ['top', '前调'], ['heart', '中调'],
     ['base', '后调'], ['notes', '主要香材'], ['accords', '主要香调'], ['ingredients', '公开成分表'], ['acquired', '获得日期'],
     ['started', '使用开始'], ['ended', '使用结束'], ['longevity', '留香'], ['projection', '扩散'], ['seasons', '季节'],
-    ['occasions', '场景'], ['review', '笔记']
+    ['occasions', '场景'], ['ssdPath', '外置SSD原图路径'], ['review', '笔记']
   ];
   const quote = value => {
     const text = String(Array.isArray(value) ? value.join('、') : (value ?? ''));

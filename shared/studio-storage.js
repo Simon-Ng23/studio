@@ -427,12 +427,39 @@
     return Math.max(0, Math.floor((b64.length * 3) / 4) - padding);
   }
 
+  function encodeWithinBudget(source, srcW, srcH, startMaxEdge, mimeType, startQuality, maxBytes) {
+    var qualities = [startQuality, 0.68, 0.58, 0.48, 0.38, 0.30];
+    var best = null;
+    for (var qi = 0; qi < qualities.length; qi++) {
+      var q = qualities[qi];
+      if (q > startQuality + 0.01) continue;
+      var attempt = renderScaledDataUrl(source, srcW, srcH, startMaxEdge, mimeType, q);
+      attempt.byteSize = estimateDataUrlBytes(attempt.dataUrl);
+      if (!best || attempt.byteSize < best.byteSize) best = attempt;
+      if (!maxBytes || attempt.byteSize <= maxBytes) return attempt;
+    }
+    var edgeScales = [0.8, 0.65, 0.5, 0.38];
+    var downQualities = [0.65, 0.50, 0.36];
+    for (var si = 0; si < edgeScales.length; si++) {
+      var edge = Math.max(240, Math.round(startMaxEdge * edgeScales[si]));
+      for (var dqi = 0; dqi < downQualities.length; dqi++) {
+        var scaled = renderScaledDataUrl(source, srcW, srcH, edge, mimeType, downQualities[dqi]);
+        scaled.byteSize = estimateDataUrlBytes(scaled.dataUrl);
+        if (scaled.byteSize < best.byteSize) best = scaled;
+        if (scaled.byteSize <= maxBytes) return scaled;
+      }
+    }
+    return best;
+  }
+
   function compressImage(fileOrBlob, options) {
     var opts = Object.assign({
-      maxEdge: 1200,
+      maxEdge: 800,
       quality: 0.78,
-      thumbMaxEdge: 320,
-      thumbQuality: 0.72
+      maxBytes: 100 * 1024,
+      thumbMaxEdge: 280,
+      thumbQuality: 0.68,
+      thumbMaxBytes: 35 * 1024
     }, options || {});
 
     var mimeType = detectPreferredImageMime();
@@ -440,21 +467,23 @@
 
     return loadImageSource(fileOrBlob).then(function (decoded) {
       try {
-        var preview = renderScaledDataUrl(
+        var preview = encodeWithinBudget(
           decoded.source,
           decoded.width,
           decoded.height,
           opts.maxEdge,
           mimeType,
-          opts.quality
+          opts.quality,
+          opts.maxBytes
         );
-        var thumb = renderScaledDataUrl(
+        var thumb = encodeWithinBudget(
           decoded.source,
           decoded.width,
           decoded.height,
           opts.thumbMaxEdge,
           mimeType,
-          opts.thumbQuality
+          opts.thumbQuality,
+          opts.thumbMaxBytes
         );
         return {
           previewDataUrl: preview.dataUrl,
@@ -462,8 +491,8 @@
           mimeType: mimeType,
           width: preview.width,
           height: preview.height,
-          byteSize: estimateDataUrlBytes(preview.dataUrl),
-          thumbByteSize: estimateDataUrlBytes(thumb.dataUrl),
+          byteSize: preview.byteSize,
+          thumbByteSize: thumb.byteSize,
           originalSize: originalSize,
           updatedAt: nowIso()
         };

@@ -50,7 +50,27 @@ const ASTRO_KINDS=new Set(["chart","note","study","research"]);
 const ASTRO_ID_RE=/^[a-zA-Z0-9-]{1,80}$/;
 const ASTRO_GEN_RE=/^[a-f0-9-]{36}$/;
 const astroImportStaging=new Map();
+const astroMediaCache=new Map();
 let astroPassagesCache=null;
+
+async function syncAstroMedia(){
+  if(!window.StudioStorage)return;
+  const rows=await window.StudioStorage.listMedia("astrology");
+  astroMediaCache.clear();
+  for(const row of rows){
+    if(row?.mediaKey&&row.payload)astroMediaCache.set(row.mediaKey,row.payload);
+  }
+}
+
+function astroPhotoField(recordId,recordData){
+  const pid=recordData?.photoId;
+  const media=recordId&&pid?astroMediaCache.get(recordId+"/"+pid):null;
+  const src=media?(media.previewDataUrl||media.thumbDataUrl||""):"";
+  const sizeHint=media?.byteSize?`（${Math.round(media.byteSize/1024)} KB · ${media.width||""}×${media.height||""}）`:"";
+  return (src?`<div style="margin:8px 0"><img src="${src}" alt="记录配图" style="max-width:100%;max-height:240px;border-radius:8px;display:block"><small class="muted">已压缩预览图${e(sizeHint)}</small><label><input type="checkbox" name="removePhoto"> 移除当前配图</label></div>`:"")+
+    `<label>配图 / 牌阵截图（自动压缩 ≤ 800px / 100KB）<input name="photo" type="file" accept="image/*"></label>`+
+    `<label>外置 SSD 原图 / 资料路径（可选）<input name="ssdPath" maxlength="500" value="${e(recordData?.ssdPath)}" placeholder="例如：SSD/Astrology/2026-spread-01.jpg"></label>`;
+}
 
 function astroSnippet(body,terms){
   const text=String(body||"");
@@ -253,7 +273,7 @@ function research(id){
       const links=(b?.topics||[]).filter(id=>topics[id]&&((researchQuery.toLowerCase().includes(id))||id==="planets")).slice(0,4).map(topLink).join(" · ");
       return '<article><small>'+e(citation(r,b))+'</small><blockquote>'+e(r.snippet)+'</blockquote>'+(links?'<small>'+links+'</small>':'')+'<label><input type="checkbox" data-evidence="'+i+'" '+(evidence.has(i)?"checked":"")+'> 纳入待引用材料</label></article>'}).join(""))}).join("")+
     (researchQuery&&!search.length?'<p class="muted">当前没有结果。可尝试减少关键词或切换书籍范围。</p>':'')+'</div><div>'+
-    card("专题记录",'<form data-form="research" data-id="'+e(id)+'"><label>专题名称<input name="title" required maxlength="150" value="'+e(saved?.title)+'"></label><label>对应知识点<select name="topic">'+option("","选择知识点",saved?.topic)+topicRows.map(r=>option(r[0],r[1],saved?.topic)).join("")+'</select></label><label>关联案例<select name="chart">'+option("","选择星盘",saved?.chart)+subset("chart").map(r=>option(r.id,r.data.title,saved?.chart)).join("")+'</select></label><label>作者观点与个人比较<textarea name="text">'+e(saved?.text)+'</textarea></label><label>保存的摘录与出处<textarea name="sources">'+e(saved?.sources)+'</textarea></label><div class="row"><button type="button" data-action="use-sources">附入选中摘录</button><button type="button" data-action="copy-sources">复制研究材料</button><button class="primary">保存专题</button></div></form>')+
+    card("专题记录",'<form data-form="research" data-id="'+e(id)+'"><label>专题名称<input name="title" required maxlength="150" value="'+e(saved?.title)+'"></label><label>对应知识点<select name="topic">'+option("","选择知识点",saved?.topic)+topicRows.map(r=>option(r[0],r[1],saved?.topic)).join("")+'</select></label><label>关联案例<select name="chart">'+option("","选择星盘",saved?.chart)+subset("chart").map(r=>option(r.id,r.data.title,saved?.chart)).join("")+'</select></label><label>作者观点与个人比较<textarea name="text">'+e(saved?.text)+'</textarea></label><label>保存的摘录与出处<textarea name="sources">'+e(saved?.sources)+'</textarea></label>'+astroPhotoField(id,saved)+'<div class="row"><button type="button" data-action="use-sources">附入选中摘录</button><button type="button" data-action="copy-sources">复制研究材料</button><button class="primary">保存专题</button></div></form>')+
     card("已保存专题",list(subset("research").map(r=>'<a href="#research/'+e(r.id)+'">'+e(r.data.title)+'</a>'),"暂无专题")+(id?'<a href="#research">新建专题</a>':'')+(saved?.chart?'<p><a href="#practice/'+e(saved.chart)+'">打开关联星盘</a></p>':""))+'</div></div>';
 }
 const planetIndex=name=>planetNames.indexOf(name);
@@ -322,7 +342,7 @@ function practice(id){
     (r?'<div class="two"><div>'+card("本命盘",'<p class="muted">'+e(r.utc||"未知时刻")+' · '+(pref.zodiac==="sidereal"?"恒星":"热带")+'黄道 · '+(pref.house==="equal"?"等宫":"整宫")+' · 平均交点</p>'+wheel(r))+
       (details?card(e(details.name),'<p>'+e(placed(details))+' · 第 '+details.house+' 宫（'+e(houseNames[details.house-1])+'）</p><p>'+e(meanings[planetIndex(details.name)])+'</p>'+aspectTable(r.aspects.filter(a=>a.a===details.name||a.b===details.name))+'<p>'+topLink(topicId(details.name))+' · '+topLink("sign-"+details.sign)+' · '+topLink("house-"+details.house)+'</p>'):"")+
       card("结构化解盘",interpretation(r))+'</div><div>'+card("行星位置",planetTable(r))+card("主要相位",aspectTable(r.aspects))+'</div></div>'+
-      card("保存与解盘笔记",'<form data-form="save-chart"><label>档案名称<input name="title" required value="'+e(current.title)+'"></label><label>个人解盘记录<textarea name="notes">'+e(current.notes)+'</textarea></label><div class="row"><button class="primary">保存星盘档案</button><button type="button" data-action="export-chart">导出 JSON</button>'+(current.id?'<button type="button" data-action="delete-chart">删除档案</button>':'')+'</div></form>'+
+      card("保存与解盘笔记",'<form data-form="save-chart"><label>档案名称<input name="title" required value="'+e(current.title)+'"></label><label>个人解盘记录<textarea name="notes">'+e(current.notes)+'</textarea></label>'+astroPhotoField(current.id,current)+'<div class="row"><button class="primary">保存星盘档案</button><button type="button" data-action="export-chart">导出 JSON</button>'+(current.id?'<button type="button" data-action="delete-chart">删除档案</button>':'')+'</div></form>'+
       list(subset("research").filter(x=>x.data.chart===current.id&&current.id).map(x=>'<a href="#research/'+e(x.id)+'">'+e(x.data.title)+'</a>'),"暂无关联专题"))+
       card("行运 Transit",'<form data-form="transit"><div class="row"><label>观察日期<input name="day" type="date" required value="'+e(observation?.day||displayDate())+'"></label><button>对比本命盘</button></div></form><p class="muted">取档案时区当地中午。相位表按行运点位、本命点位列出。</p>'+transitDetails):"")+
     card("星盘档案",list(subset("chart").map(x=>'<a href="#practice/'+e(x.id)+'">'+e(x.data.title)+'</a>'),"暂无已保存星盘"));
@@ -333,11 +353,39 @@ function journal(id){
   const linkOptions=(kind,key)=>option("","无",n[key])+subset(kind).map(r=>option(r.id,r.data.title,n[key])).join("");
   const notes=subset("note").filter(r=>(!favoriteOnly||r.data.star)&&JSON.stringify(r.data).toLowerCase().includes(noteFilter.toLowerCase()));
   if(oldest)notes.reverse();
-  return '<h1>笔记与案例</h1><div class="two">'+card(id?"编辑笔记":"新建笔记",'<form data-form="note" data-id="'+e(id)+'"><label>标题<input name="title" maxlength="150" value="'+e(n.title)+'" required></label><label>正文<textarea name="text" required>'+e(n.text)+'</textarea></label><label>标签<input name="tags" value="'+e(n.tags)+'" placeholder="用逗号分隔"></label><div class="fields"><label>书籍<select name="book">'+option("","无",n.book)+books.map(b=>option(b.id,b.title,n.book)).join("")+'</select></label><label>知识点<select name="topic">'+option("","无",n.topic)+topicRows.map(r=>option(r[0],r[1],n.topic)).join("")+'</select></label><label>星盘档案<select name="chart">'+linkOptions("chart","chart")+'</select></label><label>研究专题<select name="research">'+linkOptions("research","research")+'</select></label><label>行运日期<input name="day" type="date" value="'+e(n.day)+'"></label></div><label><input name="star" type="checkbox" '+(n.star?"checked":"")+'> 收藏笔记</label><div class="row"><button class="primary">保存笔记</button>'+(id?'<button type="button" data-action="delete-note" data-id="'+e(id)+'">删除</button><a href="#journal" data-action="new-note">新建笔记</a>':'')+'</div></form>')+
+  return '<h1>笔记与案例</h1><div class="two">'+card(id?"编辑笔记":"新建笔记",'<form data-form="note" data-id="'+e(id)+'"><label>标题<input name="title" maxlength="150" value="'+e(n.title)+'" required></label><label>正文<textarea name="text" required>'+e(n.text)+'</textarea></label><label>标签<input name="tags" value="'+e(n.tags)+'" placeholder="用逗号分隔"></label><div class="fields"><label>书籍<select name="book">'+option("","无",n.book)+books.map(b=>option(b.id,b.title,n.book)).join("")+'</select></label><label>知识点<select name="topic">'+option("","无",n.topic)+topicRows.map(r=>option(r[0],r[1],n.topic)).join("")+'</select></label><label>星盘档案<select name="chart">'+linkOptions("chart","chart")+'</select></label><label>研究专题<select name="research">'+linkOptions("research","research")+'</select></label><label>行运日期<input name="day" type="date" value="'+e(n.day)+'"></label></div>'+astroPhotoField(id,n)+'<label><input name="star" type="checkbox" '+(n.star?"checked":"")+'> 收藏笔记</label><div class="row"><button class="primary">保存笔记</button>'+(id?'<button type="button" data-action="delete-note" data-id="'+e(id)+'">删除</button><a href="#journal" data-action="new-note">新建笔记</a>':'')+'</div></form>')+
     card("笔记列表",'<form data-form="note-filter"><label>搜索标题、内容或标签<input name="q" value="'+e(noteFilter)+'"></label><label><input type="checkbox" name="favorite" '+(favoriteOnly?"checked":"")+'> 仅收藏</label><label>排序<select name="sort">'+option("new","最近更新",oldest?"old":"new")+option("old","最早更新",oldest?"old":"new")+'</select></label><button>筛选</button></form>'+list(notes.map(r=>'<a href="#journal/'+e(r.id)+'">'+e(r.data.title)+'</a> <small>'+e(r.updated)+' · '+e(r.data.tags)+'</small>'),"暂无匹配笔记"))+'</div>';
 }
 async function refresh(){
-  [data,books]=await Promise.all([api("state"),api("library")]);
+  [data,books]=await Promise.all([api("state"),api("library"),syncAstroMedia()]);
+}
+async function applyRecordPhoto(kind,key,fields,form){
+  const photoFile=form?.elements?.photo?.files?.[0]||null;
+  const removePhoto=fields.removePhoto==="on";
+  delete fields.photo;
+  delete fields.removePhoto;
+  fields.ssdPath=String(fields.ssdPath||"").trim().slice(0,500);
+  const prev=record(kind,key)?.data||{};
+  let photoId=prev.photoId||"";
+  let photoMeta=prev.photoMeta||null;
+  if(photoFile&&window.StudioStorage){
+    const compressed=await window.StudioStorage.compressImage(photoFile,{maxEdge:800,maxBytes:100*1024});
+    const newId=crypto.randomUUID();
+    await window.StudioStorage.putMedia("astrology",key+"/"+newId,compressed);
+    astroMediaCache.set(key+"/"+newId,compressed);
+    if(photoId){
+      astroMediaCache.delete(key+"/"+photoId);
+      await window.StudioStorage.deleteMedia("astrology",key+"/"+photoId);
+    }
+    photoId=newId;
+    photoMeta={width:compressed.width,height:compressed.height,byteSize:compressed.byteSize};
+  }else if(removePhoto&&photoId){
+    astroMediaCache.delete(key+"/"+photoId);
+    await window.StudioStorage?.deleteMedia("astrology",key+"/"+photoId);
+    photoId="";
+    photoMeta=null;
+  }
+  return {...fields,photoId,photoMeta};
 }
 async function save(kind,id,payload){
   const key=id||crypto.randomUUID();
@@ -346,7 +394,12 @@ async function save(kind,id,payload){
   return key;
 }
 async function erase(kind,id){
+  const prev=record(kind,id)?.data;
   await api("record",{method:"DELETE",body:{kind,id}});
+  if(prev?.photoId){
+    astroMediaCache.delete(id+"/"+prev.photoId);
+    await window.StudioStorage?.deleteMedia("astrology",id+"/"+prev.photoId);
+  }
   await refresh();
 }
 async function performSearch(q,b=""){
@@ -387,11 +440,13 @@ main.addEventListener("submit",async event=>{
       const {title,...input}=fields;
       input.unknown=fields.unknown==="on";
       const result=await api("chart",{method:"POST",body:{input}});
-      activeChart={id:activeChart?.id,title,notes:activeChart?.notes,input,result};observation=null;selected=null;
+      activeChart={id:activeChart?.id,title,notes:activeChart?.notes,ssdPath:activeChart?.ssdPath,photoId:activeChart?.photoId,photoMeta:activeChart?.photoMeta,input,result};observation=null;selected=null;
     }else if(kind==="save-chart"){
       if(!activeChart)throw Error("请先计算星盘。");
       const {id,...payload}=activeChart;
-      const key=await save("chart",id,{...payload,...fields});
+      const key=id||crypto.randomUUID();
+      const nextFields=await applyRecordPhoto("chart",key,{...fields},form);
+      await save("chart",key,{...payload,...nextFields});
       activeChart={id:key,...record("chart",key).data};
       location.hash="practice/"+key;message("星盘档案已保存");
     }else if(kind==="transit"){
@@ -400,7 +455,9 @@ main.addEventListener("submit",async event=>{
     }else if(kind==="study"){
       await save(kind,"study-"+id,{...fields,star:fields.star==="on"});message("学习记录已保存");
     }else if(kind==="note"||kind==="research"){
-      const key=await save(kind,id,{...fields,star:fields.star==="on"});
+      const targetId=id||crypto.randomUUID();
+      const nextFields=await applyRecordPhoto(kind,targetId,{...fields,star:fields.star==="on"},form);
+      const key=await save(kind,targetId,nextFields);
       draftNote=null;location.hash=(kind==="note"?"journal":"research")+"/"+key;message("记录已保存");
     }else if(kind==="search"){
       await performSearch(fields.q,fields.book);return;

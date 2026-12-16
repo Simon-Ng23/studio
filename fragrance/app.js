@@ -196,7 +196,7 @@ function recordDetail(record, entry = false) {
   const variants = p ? archive.products.filter(item => item.id !== p.id && item.brandId === p.brandId && (item.name === p.name || p.variants?.includes(item.id) || (p.productGroup && item.productGroup === p.productGroup) || (p.variantGroup && item.variantGroup === p.variantGroup) || (p.groupId && item.groupId === p.groupId))) : [];
   return `<p class="breadcrumb"><a href="#${entry?'collection':'library'}">${entry?'我的香水':'香水资料馆'}</a> <span> / </span> ${entry || !p ? esc(record.brand) : '<a href="#brand/' + esc(p.brandId) + '">' + esc(record.brand) + '</a>'}</p>
   <div class="record-hero">
-    <div>${picture(record,entry,true)}${entry && record.photos?.[0] ? '<a class="source" href="' + pathFor(record.id,record.photos[0].id,'original') + '" target="_blank" rel="noopener">查看原图</a>' : (p?.imageUrl ? link(p.imageSource,'产品图片来源') : '')}</div>
+    <div>${picture(record,entry,true)}${entry && record.photos?.[0] ? '<a class="source" href="' + pathFor(record.id,record.photos[0].id,'original') + '" target="_blank" rel="noopener">查看预览图</a>' : (p?.imageUrl ? link(p.imageSource,'产品图片来源') : '')}</div>
     <div class="record-intro"><p class="eyebrow">${esc(record.brand)}</p><h1>${esc(record.name)}</h1><p class="meta">${esc([record.concentration,record.version && record.version !== record.concentration ? record.version : '',record.series].filter(Boolean).join(' · '))}</p>
     ${entry ? `<p class="rating" aria-label="${record.rating ?? 0} 星">${record.rating ? '★'.repeat(record.rating) : '尚未评分'}</p>` : '<p>' + esc(record.description || '官方描述尚未补录。') + '</p>'}
     <div class="actions">${actions}</div>
@@ -205,7 +205,7 @@ function recordDetail(record, entry = false) {
     </dl>${!entry && record.availability ? '<p class="muted">' + esc(record.availability) + '</p>' : ''}</div>
   </div>
   <div class="detail-grid">${detailNotes(record)}
-    ${entry ? `<section class="panel"><h2>个人使用</h2><p class="review">${esc(record.review || '暂无个人笔记。')}</p><dl class="facts">${detailValue('留香',record.longevity,'未填写')}${detailValue('扩散',record.projection,'未填写')}${detailValue('适合季节',record.seasons?.join('、'),'未填写')}${detailValue('适合场景',record.occasions?.join('、'),'未填写')}${detailValue('获得日期',record.acquired,'未填写')}${detailValue('使用期间',[record.started,record.ended].filter(Boolean).join(' 至 '),'未填写')}</dl></section>` :
+    ${entry ? `<section class="panel"><h2>个人使用</h2><p class="review">${esc(record.review || '暂无个人笔记。')}</p><dl class="facts">${detailValue('留香',record.longevity,'未填写')}${detailValue('扩散',record.projection,'未填写')}${detailValue('适合季节',record.seasons?.join('、'),'未填写')}${detailValue('适合场景',record.occasions?.join('、'),'未填写')}${detailValue('获得日期',record.acquired,'未填写')}${detailValue('使用期间',[record.started,record.ended].filter(Boolean).join(' 至 '),'未填写')}${detailValue('外置 SSD 原图路径',record.ssdPath,'未填写')}</dl></section>` :
     `<section class="panel"><h2>来源与版本</h2><dl class="facts">${detailValue('最近核实',record.checkedAt)}${detailValue('适用季节',record.seasons?.join('、'))}${detailValue('适用场景',record.occasions?.join('、'))}</dl>
     <p>${link(record.officialUrl,'官方产品页面')}</p>${record.sizes?.length ? '<h3>官网规格</h3><ul class="source-list">' + record.sizes.map(s=>'<li>'+ (link(s.officialUrl,s.size) || esc(s.size))+'</li>').join('')+'</ul>' : ''}<ul class="source-list">${(record.sources ?? []).filter(u => safeUrl(u) !== safeUrl(record.officialUrl)).map((u,i) => '<li>'+link(u,'资料来源 ' + (i+1))+'</li>').join('')}</ul>
     ${variants.length ? '<h3>相关版本</h3><ul class="source-list">' + variants.map(v=>'<li><a href="#product/'+encodeURIComponent(v.id)+'">'+esc([v.name,v.concentration,v.version !== v.concentration ? v.version : '',v.series].filter(Boolean).join(' · '))+'</a></li>').join('')+'</ul>':''}</section>`}
@@ -290,7 +290,8 @@ function editRecord(record = {}, mode, sourceProduct = null) {
     </div>${area('review','闻香笔记',data.review,'记录你闻到的变化、场合与感受。')}</fieldset>
     <fieldset><legend>香水照片</legend>
       ${record.photos?.[0] || relatedProduct?.imageUrl ? '<div class="form-picture">' + picture({...data,id:record.id || '',photos:record.photos},true,true) + '</div>' : ''}
-      <label>上传照片<input name="photo" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif,image/heic,image/heif,.heic,.heif"></label><p class="small muted">最大 12 MB。保存时会生成卡片缩略图，替换后保留上一张照片。</p>
+      <label>上传照片<input name="photo" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif,image/heic,image/heif,.heic,.heif"></label><p class="small muted">上传后自动压缩为轻量预览图（长边 ≤ 800px，≤ 100KB）存入本地 IndexedDB 与 JSON 备份；原图可归档至外置 SSD。</p>
+      ${field('ssdPath','外置 SSD 原图路径 / 文件名（可选）',data.ssdPath,'maxlength="500" placeholder="例如：SSD/Fragrance/Creed_Aventus_01.jpg"')}
       ${record.photos?.length ? selectField('photoAction','现有照片',[['keep','保留当前照片'], ...(record.photos.length > 1?[['restore','恢复上一张照片']]:[]),['official',relatedProduct?.imageUrl ? '移除上传照片，使用资料馆图片' : '移除上传照片']], 'keep','') : ''}
     </fieldset>`;
   const sources = `<fieldset><legend>资料来源</legend>
@@ -454,17 +455,17 @@ async function saveRecord(form) {
     const file = form.elements.photo.files[0];
     let options = jsonOptions('PUT',data);
     if (file) {
+      if (file.size > 12*1024*1024) throw Error('照片超过 12 MB。');
       const photos = new FormData();
       photos.set('record',JSON.stringify(data));
       photos.set('current',file);
-      photos.set('currentThumb',await thumbnail(file),'thumbnail.jpg');
       options = {method:'PUT',body:photos};
     }
     await api('/api/entries/'+id,options);
     await refresh();
     go('entry/'+id);
   }
-  notify('已保存到云端档案。');
+  notify('已保存到本地档案。');
 }
 
 async function saveBrand(form) {

@@ -727,6 +727,10 @@
           var card = document.createElement('a');
           card.className = 'studio-card';
           card.href = studio.ready ? studio.href : '#';
+          if (studio.ready) {
+            card.target = '_blank';
+            card.rel = 'noopener noreferrer';
+          }
           card.setAttribute('data-ready', studio.ready ? 'true' : 'false');
 
           card.innerHTML = [
