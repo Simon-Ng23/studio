@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101713">
+  <meta name="description" content="狼人杀板子配置、角色图鉴与战术指南。查询 9 人、12 人、16 人板子，或为 6 至 20 人生成自定义阵容。">
+  <title>Werewolf Studio｜狼人杀知识与策略工作室</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="../shared/hub-nav.js" data-hub-url="../index.html" data-studio-name="Werewolf Studio"></script>
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">跳到主要内容</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a href="#/" class="brand" aria-label="Werewolf Studio 首页"><span class="brand-mark" aria-hidden="true">☾</span>Werewolf Studio</a>
+      <nav class="main-nav" aria-label="主导航">
+        <a href="#/boards">板子配置</a>
+        <a href="#/roles">角色图鉴</a>
+        <a href="#/tactics">狼人战术</a>
+        <a href="#/skills">游戏技巧</a>
+      </nav>
+      <form id="global-search" class="global-search" role="search">
+        <label class="sr-only" for="global-query">全站角色搜索</label>
+        <span class="search-icon" aria-hidden="true"></span>
+        <input id="global-query" type="search" placeholder="搜索角色" autocomplete="off" aria-controls="search-results" aria-describedby="search-help">
+        <span id="search-help" class="sr-only">输入角色名后可按回车查看完整结果。</span>
+        <span id="global-status" class="sr-only" role="status"></span>
+        <div id="search-results" class="search-results" hidden></div>
+      </form>
+    </div>
+  </header>
+  <main id="main" class="wrap" tabindex="-1"></main>
+  <footer class="wrap site-footer"><a href="#/">Werewolf Studio</a><span>开局前，请以主持人宣布的规则为准。</span></footer>
+</body>
+</html>

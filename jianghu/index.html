@@ -1,0 +1,1238 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#F7F5F0">
+<title>寒汀行 · 山河卷</title>
+<script src="../shared/hub-nav.js" data-hub-url="../index.html" data-studio-name="寒汀行 · 山河卷"></script>
+<script src="../shared/studio-storage.js"></script>
+<style>
+  :root {
+    color-scheme: light;
+    --paper: #f7f5f0; --card: #fdfbf6; --soft: #efebe1; --line: #e1dace;
+    --ink: #252d29; --muted: #646a60; --teal: #315d55; --seal: #9e4237;
+    --gold: #8b5e17; --purple: #774c80; --green: #3f6954; --blue: #456a77;
+    --meter: #e8e1d5; --lift: 0 8px 24px #483a2510;
+    --serif: "Songti SC", "Noto Serif CJK SC", "STSong", "SimSun", serif;
+    --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --paper: #171d1c; --card: #202725; --soft: #29312e; --line: #37443e;
+    --ink: #ede7d9; --muted: #a8b1a5; --teal: #9dcbb9; --seal: #f19a89;
+    --gold: #e0ba72; --purple: #d4a8df; --green: #9cd3ab; --blue: #a3c9df;
+    --meter: #39443e; --lift: 0 8px 24px #0003;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.55 var(--sans); }
+  button, input, textarea { font: inherit; }
+  button {
+    border: 1px solid var(--line); border-radius: 6px; background: var(--card);
+    color: var(--ink); cursor: pointer; min-height: 42px; padding: 7px 14px;
+    transition: background-color .15s, border-color .15s;
+  }
+  button:hover:enabled { background: var(--soft); border-color: var(--teal); }
+  button:disabled { opacity: .55; cursor: default; }
+  :focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+  .primary { background: #31564e; border-color: #31564e; color: #fffaf0; }
+  .primary:hover:enabled { background: #24463f; border-color: #24463f; }
+  .page { max-width: 1380px; margin: auto; padding: 0 28px 24px; }
+  .topbar { min-height: 69px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .brand, .tools, .status-person, .panel-title, .manual-top, .form-actions {
+    display: flex; align-items: center; gap: 11px;
+  }
+  .brand { font: 800 1.2rem var(--serif); letter-spacing: .08em; }
+  .stamp, .avatar {
+    display: grid; place-items: center; width: 35px; height: 35px;
+    border-radius: 5px; color: #fff1db; background: #a34438;
+    font: 700 1.14rem var(--serif); box-shadow: inset 0 0 0 3px #ffffff29;
+  }
+  .tools { gap: 7px; }
+  .tools button { background: transparent; color: var(--teal); font-size: .875rem; min-height: 40px; }
+  .hero {
+    height: 198px; position: relative; isolation: isolate; overflow: hidden;
+    border-radius: 9px; background: #243d38; color: #fff0d5; display: flex; align-items: center;
+  }
+  .hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; object-fit: cover; object-position: right center; }
+  .hero::after { content: ""; position: absolute; inset: 0; z-index: -1;
+    background: linear-gradient(90deg, #111f1bd9, #192e27ba 26%, #192e2740 58%, transparent 83%);
+  }
+  .hero-copy { padding: 22px clamp(24px, 4.5vw, 65px); }
+  .hero h1 { font: 800 clamp(2.55rem, 5vw, 4.25rem)/1.17 var(--serif); letter-spacing: .11em; margin: 8px 0; }
+  .hero p { margin: 0; color: #e6dbc4; font-family: var(--serif); letter-spacing: .07em; }
+  .chapter { display: flex; align-items: center; gap: 10px; font-size: .875rem; color: #edc99a; letter-spacing: .16em; }
+  .chapter::before { content: ""; width: 22px; height: 1px; background: currentColor; }
+  .status {
+    display: grid; grid-template-columns: minmax(200px, 1.15fr) minmax(250px, 1.6fr) auto;
+    align-items: center; gap: 25px; margin: 15px 0; padding: 14px 18px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--lift);
+  }
+  .status > * { min-width: 0; }
+  .avatar { flex: 0 0 45px; height: 45px; color: var(--teal); background: var(--soft); border: 1px solid var(--line); box-shadow: none; }
+  .status-person div { min-width: 0; }
+  .name { display: block; font: 800 1.22rem/1.3 var(--serif); overflow-wrap: anywhere; }
+  .meta { color: var(--muted); font-size: .875rem; }
+  .meters { display: grid; gap: 5px; }
+  .meter-row { display: grid; grid-template-columns: 2.25em 1fr 5.7em; align-items: center; gap: 8px; font-size: .875rem; }
+  .meter-row output { text-align: right; font-variant-numeric: tabular-nums; }
+  progress { display: block; width: 100%; height: 8px; appearance: none; border: 0; border-radius: 10px; overflow: hidden; background: var(--meter); }
+  progress::-webkit-progress-bar { background: var(--meter); }
+  progress::-webkit-progress-value { background: var(--fill); border-radius: 10px; }
+  progress::-moz-progress-bar { background: var(--fill); border-radius: 10px; }
+  #hp-bar { --fill: #a84d46; } #mp-bar { --fill: #4d7e77; }
+  .reserves { display: flex; gap: 0; margin: 0; }
+  .reserves div { text-align: center; padding: 0 clamp(11px, 1.6vw, 23px); border-left: 1px solid var(--line); }
+  dl dd { margin: 0; font-variant-numeric: tabular-nums; }
+  .reserves dd { font-size: 1.17rem; font-weight: 700; }
+  .reserves .silver dd { color: var(--gold); }
+  .workspace { display: grid; grid-template-columns: minmax(185px, .85fr) minmax(0, 2.25fr) minmax(213px, 1fr); gap: 15px; align-items: start; }
+  .panel { min-width: 0; background: var(--card); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--lift); }
+  .panel-title { padding: 13px 16px; min-height: 53px; border-bottom: 1px solid var(--line); justify-content: space-between; }
+  h2, h3 { font-family: var(--serif); }
+  .panel-title h2, .subhead { font-size: 1.08rem; margin: 0; }
+  .panel-title h2::before, .subhead::before { content: ""; display: inline-block; width: 3px; height: .9em; margin-right: 9px; background: var(--seal); vertical-align: -.08em; border-radius: 2px; }
+  .panel-body { padding: 13px 16px 16px; }
+  .talent { color: var(--gold); background: var(--soft); border-radius: 5px; padding: 8px 9px; font-size: .875rem; }
+  .talent strong { margin-right: 5px; }
+  .traits { display: grid; margin: 9px 0 18px; }
+  .traits div { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 6px 1px; border-bottom: 1px dotted var(--line); }
+  .traits dt { font-size: .9rem; color: var(--muted); }
+  .traits dd { font-weight: 650; }
+  .slots { display: grid; gap: 7px; margin-top: 10px; }
+  .slot { display: grid; grid-template-columns: auto 1fr; gap: 8px; align-items: center; font-size: .875rem; text-align: left; padding: 7px 8px; }
+  .slot small { background: var(--soft); color: var(--teal); border-radius: 4px; padding: 1px 5px; font-size: .79rem; }
+  .slot b { font-weight: 550; line-height: 1.35; overflow-wrap: anywhere; }
+  .slot em { font-style: normal; color: var(--muted); font-size: .79rem; }
+  .chronicle { overflow: clip; }
+  .log {
+    overflow: auto; overscroll-behavior: contain; scrollbar-color: var(--line) transparent;
+    height: clamp(285px, 35vh, 430px); padding: 17px clamp(15px, 2vw, 24px) 15px;
+    background-image: linear-gradient(180deg, transparent, color-mix(in srgb, var(--soft) 36%, transparent));
+  }
+  .entry { display: grid; grid-template-columns: 3.5em minmax(0, 1fr); gap: 10px; align-items: baseline; margin: 0 0 12px; }
+  .entry time { font: .8rem/1.5 var(--sans); color: var(--muted); white-space: nowrap; }
+  .entry span { font: 600 1rem/1.7 var(--serif); overflow-wrap: anywhere; }
+  .entry.round span { font: 600 .84rem/1.6 var(--sans); letter-spacing: .06em; color: var(--teal); }
+  .crit { color: var(--seal); } .heal { color: var(--green); } .bad { color: var(--purple); } .event { color: var(--gold); } .round { color: var(--teal); }
+  .commands { padding: 14px 16px 16px; border-top: 1px solid var(--line); }
+  .command-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+  .command-grid button { padding-inline: 5px; font-size: .94rem; }
+  .notice { color: var(--muted); font-size: .875rem; margin: 9px 0 0; }
+  .decision { padding: 2px 0 0; }
+  .decision h3 { margin: 0 0 4px; font-size: 1.16rem; color: var(--gold); }
+  .decision p { margin: 0 0 11px; font-size: .94rem; }
+  .choices { display: grid; gap: 6px; }
+  .choice { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; text-align: left; font-size: .9rem; }
+  .choice small { color: var(--muted); white-space: nowrap; font-size: .8rem; }
+  .opening { min-height: 313px; padding: clamp(19px, 4vw, 43px); display: grid; align-content: center; }
+  .opening h3 { margin: 0; font-size: 1.7rem; }
+  .opening p { margin: 6px 0 19px; color: var(--muted); }
+  .opening label { display: block; font-size: .9rem; margin-bottom: 5px; }
+  input, textarea { border: 1px solid var(--line); border-radius: 5px; color: var(--ink); background: var(--paper); padding: 9px 11px; width: 100%; }
+  .opening .form-actions { align-items: stretch; }
+  .opening button { flex: 0 0 auto; }
+  .manuals { display: grid; grid-template-columns: 1fr; gap: 7px; }
+  .manual-button { width: 100%; text-align: left; padding: 8px 9px; min-height: 55px; }
+  .manual-top { justify-content: space-between; gap: 5px; }
+  .manual-top strong { font: 800 1rem var(--serif); overflow-wrap: anywhere; }
+  .manual-button > small { display: block; font-size: .8rem; color: var(--muted); margin-top: 3px; }
+  .quality { font-size: .79rem; white-space: nowrap; border: 1px solid currentColor; border-radius: 4px; padding: 0 4px; }
+  .quality-0 { color: var(--muted); } .quality-1 { color: var(--blue); } .quality-2 { color: var(--gold); }
+  details { margin-top: 12px; font-size: .875rem; color: var(--muted); }
+  summary { width: fit-content; padding: 7px 0; cursor: pointer; color: var(--teal); }
+  .catalog { display: grid; gap: 6px; padding: 2px 0 0; }
+  .catalog div { display: flex; justify-content: space-between; align-items: start; gap: 6px; }
+  .catalog span:first-child { overflow-wrap: anywhere; }
+  .footer { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 5px 12px; color: var(--muted); font-size: .82rem; margin: 14px 2px 0; }
+  dialog {
+    background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 9px;
+    box-shadow: 0 16px 80px #0005; width: min(520px, calc(100% - 26px)); max-height: calc(100% - 26px); padding: 0;
+  }
+  dialog::backdrop { background: #111d1aca; }
+  .dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 13px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+  .dialog-head h2 { margin: 0; font-size: 1.26rem; }
+  .dialog-head button { min-height: 38px; }
+  .dialog-body { padding: 16px 18px 20px; }
+  .dialog-body p { margin: 0 0 12px; }
+  .dialog-body .form-actions { flex-wrap: wrap; margin-top: 12px; }
+  .dialog-body textarea { display: block; min-height: 125px; resize: vertical; overflow-wrap: anywhere; font: .9rem/1.5 ui-monospace, monospace; }
+  #opponents { display: grid; gap: 7px; }
+  .opponent { display: grid; grid-template-columns: 2.8em 1fr auto; text-align: left; align-items: center; gap: 8px; }
+  .opponent small { color: var(--muted); font-size: .83rem; }
+  .opponent .tier { color: var(--gold); font-size: .84rem; }
+  #transfer-note { margin: 10px 0 0; }
+  @media (max-width: 1000px) {
+    .page { padding-inline: 18px; }
+    .workspace { gap: 11px; grid-template-columns: minmax(167px, .85fr) minmax(0, 2fr) minmax(174px, .9fr); }
+    .panel-title, .panel-body { padding-inline: 12px; }
+    .status { gap: 13px; }
+  }
+  @media (max-width: 830px) {
+    .workspace { grid-template-columns: minmax(175px, .9fr) minmax(0, 2.3fr); }
+    .inventory { grid-column: 1 / -1; }
+    .manuals, .catalog { grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr)); }
+    .catalog { gap: 5px 17px; }
+    .status { grid-template-columns: minmax(160px, 1fr) minmax(190px, 1.3fr) auto; }
+    .reserves div { padding-inline: 9px; }
+  }
+  @media (max-width: 620px) {
+    .page { padding-inline: 11px; }
+    .hero { height: 150px; }
+    .topbar { min-height: 59px; }
+    .brand { font-size: 1rem; gap: 6px; }
+    .stamp { width: 29px; height: 29px; }
+    .tools { gap: 4px; }
+    .tools button { min-height: 38px; padding-inline: 6px; font-size: .81rem; }
+    .workspace { grid-template-columns: minmax(0, 1fr); }
+    .chronicle { grid-row: 1; }
+    .status { grid-template-columns: minmax(0, 1fr) auto; gap: 10px; margin-block: 10px; padding: 10px; }
+    .meters { grid-row: 2; grid-column: 1 / -1; }
+    .status-person { gap: 7px; }
+    .avatar { flex-basis: 33px; height: 36px; }
+    .name { font-size: 1.05rem; }
+    .status-person .meta { font-size: .78rem; }
+    .reserves div { padding-inline: 6px; }
+    .reserves dt { font-size: .76rem; }
+    .reserves dd { font-size: .96rem; }
+    .commands { padding-inline: 10px; }
+    .entry { grid-template-columns: 3.2em minmax(0, 1fr); gap: 5px; }
+    .choice { flex-wrap: wrap; gap: 1px 8px; }
+    .opponent { grid-template-columns: 2.8em 1fr; }
+    .opponent small { grid-column: 2; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; }
+  }
+.hero{height:145px}.hero h1{font-size:42px}.workspace{grid-template-columns:1fr 2.15fr 1.35fr}
+.panel{padding:15px}h2,h3,p{margin:0 0 10px}h2{font-size:19px;border-bottom:1px solid var(--line);padding-bottom:10px;color:var(--teal)}
+h3{font-size:16px;margin-top:14px;color:var(--gold)}button{font-size:14px;padding:6px 10px;margin:3px 2px}
+nav,.grid{display:grid;grid-template-columns:1fr 1fr}small{color:var(--muted);font-size:13px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 0;border-bottom:1px dotted var(--line);font-size:14px}
+.log{height:clamp(320px,44vh,570px);font:16px/1.8 var(--serif);padding:10px}.log p{border-left:2px solid var(--line);padding-left:10px}
+#news{display:flex;align-items:center;gap:10px;color:var(--gold);font-size:14px}
+#news div{overflow:hidden;flex:1}#news span{display:inline-block;white-space:nowrap;animation:walk 24s linear infinite}
+@keyframes walk{from{transform:translateX(15vw)}to{transform:translateX(-100%)}}
+#tabs{display:none}.status{margin:0 0 12px}.tools{gap:0;flex-wrap:wrap}
+select{width:100%;background:var(--soft);color:var(--ink);padding:9px;border:1px solid var(--line);margin:4px 0;font:inherit;border-radius:5px}
+dialog{padding:20px}#left,#right{max-height:75vh;overflow:auto}.wide{width:100%;margin:3px 0;text-align:left}
+@media(max-width:1000px){#tabs{display:flex;justify-content:center;margin-bottom:8px}.workspace{display:block}.workspace section:not(.active){display:none}#left,#right{max-height:none}.status{grid-template-columns:1fr 1fr}.reserves{grid-column:1/-1}.hero{height:113px}.brand{white-space:nowrap}.hero h1{font-size:32px}.topbar{flex-wrap:wrap}.log{height:34vh}}
+@media(max-width:620px){.status{display:block}.meters{margin:10px 0}.hero-copy{padding:14px}.tools button{font-size:13px}}
+@media(prefers-reduced-motion:reduce){#news span{animation:none}}
+@media(min-width:1001px){.workspace:has(#hero){grid-template-columns:1fr;max-width:680px;margin:35px auto}.workspace:has(#hero) #center{padding:35px}}
+ .birth{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px 18px}
+article{background:var(--soft);padding:12px;border-radius:7px;margin:8px 0;font-family:var(--serif)}
+#panel,article,.status{overflow-wrap:anywhere}
+#panel input,dialog input{margin:5px 0}
+dialog input[type=checkbox]{width:19px;height:19px;vertical-align:middle;margin-right:7px;accent-color:var(--teal)}
+dialog label{display:block;padding:6px 0}
+.edit{display:grid;grid-template-columns:3em minmax(65px,1fr) auto auto;align-items:center;gap:4px}
+.edit button{padding-inline:6px}
+dialog>button{position:sticky;bottom:0}
+#right nav button:last-child{grid-column:1/-1}
+hr{border:0;border-top:1px solid var(--line);margin:15px 0}
+@media(max-width:1000px){#tabs{position:sticky;top:0;background:var(--paper);z-index:2}}
+body{background-image:repeating-linear-gradient(32deg,transparent 0 3px,#99835d07 4px)}
+.hero{height:clamp(155px,17vw,235px);border-inline:6px double #ae8858}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}
+.scene,.portrait{display:block;width:100%;border-radius:5px;margin:8px auto;object-fit:cover}
+.scene{aspect-ratio:2.69}.portrait{max-width:346px;max-height:65vh;object-fit:contain}
+#curve{width:100%}#panel p{font-size:15px}#right nav button:last-child{grid-column:auto}
+.panel{border-top:3px double var(--line)}.stamp{transform:rotate(-5deg)}
+button:hover:enabled{transform:translateY(-1px)}#journal figure{margin:0 0 12px}
+#journal figcaption{color:var(--gold)}.panel h2{letter-spacing:.08em}
+@media(max-width:1000px){.hero{height:145px}}
+</style></head><body><main class="page">
+<header class="topbar"><div class="brand"><span class="stamp">行</span>寒汀行 · 山河卷</div><div class="tools"><button id="sky" onclick="sky()">天机</button><button id="theme-toggle" onclick="toggle()">深墨模式</button><button onclick="transfer(false)">导出存档</button><button onclick="transfer(true)">导入存档</button></div></header>
+<div class="hero"><canvas id="ink-landscape" width="1440" height="300"></canvas><img src="assets/ui/home_banner.png" alt="寒汀烟雨山河卷" onerror="fallback(this)"><div class="hero-copy"><div class="chapter" id="chapter"></div><h1 id="title"></h1><p id="subtitle"></p></div></div>
+<div id="news"></div><div id="status" class="status"></div><div id="tabs"></div>
+<div class="workspace"><section class="panel" id="left"></section><section class="panel active" id="center"></section><section class="panel" id="right"></section></div>
+<footer class="footer"><span>寒汀行 · 山河卷</span><span id="saved"></span></footer></main>
+<dialog id="modal"><div id="content"></div><button onclick="$('modal').close()">关闭</button></dialog>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), KEY='hanting-pro-1', THEME_KEY=KEY+'theme';
+function readJianghu(slot,legacyKey){
+  if(window.StudioStorage){
+    const v=window.StudioStorage.getItem('jianghu',slot,null);
+    if(v!==null)return v;
+  }
+  try{
+    const raw=localStorage.getItem(legacyKey);
+    if(!raw)return null;
+    const parsed=JSON.parse(raw);
+    if(window.StudioStorage&&parsed!==null)window.StudioStorage.setItem('jianghu',slot,parsed);
+    return parsed;
+  }catch{return null}
+}
+function writeJianghu(slot,legacyKey,val){
+  if(window.StudioStorage){
+    window.StudioStorage.setItem('jianghu',slot,val);
+  }else{
+    localStorage.setItem(legacyKey,JSON.stringify(val));
+  }
+}
+function drawLandscape() {
+  const canvas = $("ink-landscape");
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  const { width: w, height: h } = canvas;
+  let seed = 915;
+  const ink = () => {
+    seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  const sky = ctx.createLinearGradient(0, 0, 0, h);
+  sky.addColorStop(0, "#476b60");
+  sky.addColorStop(.63, "#91a38a");
+  sky.addColorStop(1, "#69897e");
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, w, h);
+  const mist = ctx.createRadialGradient(1072, 115, 10, 1072, 115, 232);
+  mist.addColorStop(0, "#fff0b495");
+  mist.addColorStop(1, "#f6e2ab00");
+  ctx.fillStyle = mist;
+  ctx.fillRect(700, 0, 700, h);
+  ctx.beginPath();
+  ctx.arc(1118, 86, 32, 0, Math.PI * 2);
+  ctx.fillStyle = "#edcf9a";
+  ctx.fill();
+
+  function ridge(points, top, base, fringe) {
+    ctx.beginPath();
+    ctx.moveTo(points[0][0], points[0][1]);
+    for (let i = 1; i < points.length; i++) {
+      const [x0, y0] = points[i - 1], [x1, y1] = points[i];
+      for (let k = 1; k <= 18; k++) {
+        const t = k / 18;
+        const j = (ink() - .5) * fringe * Math.sin(t * Math.PI);
+        ctx.lineTo(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t + j);
+      }
+    }
+    ctx.lineTo(w, h);
+    ctx.lineTo(0, h);
+    ctx.closePath();
+    const wash = ctx.createLinearGradient(0, 42, 0, h);
+    wash.addColorStop(0, top);
+    wash.addColorStop(.83, base);
+    ctx.fillStyle = wash;
+    ctx.fill();
+  }
+
+  ridge([[0, 146], [130, 96], [238, 134], [365, 73], [488, 155], [625, 80], [750, 139],
+    [844, 95], [922, 110], [1010, 69], [1088, 135], [1172, 110], [1288, 39], [1410, 107], [1440, 112]],
+    "#7e9580", "#b9be9c", 11);
+  ridge([[0, 110], [124, 59], [310, 137], [435, 107], [545, 179], [643, 156], [724, 189], [789, 164],
+    [881, 131], [943, 133], [992, 99], [1030, 113], [1071, 158], [1155, 191], [1259, 134],
+    [1291, 88], [1325, 68], [1379, 96], [1440, 127]], "#405f53", "#91a18a", 15);
+  ridge([[0, 104], [188, 72], [263, 156], [412, 167], [526, 208], [663, 227], [821, 231], [933, 229],
+    [1020, 240], [1100, 220], [1191, 206], [1258, 170], [1301, 184], [1351, 133], [1406, 104], [1440, 106]],
+    "#273f36", "#54756a", 15);
+
+  for (let k = 0; k < 230; k++) {
+    const y = 191 + ink() * 109;
+    const x = 490 + ink() * 950;
+    ctx.fillStyle = ink() < .68 ? "#d6d6aa14" : "#183a3524";
+    ctx.fillRect(x, y, 5 + ink() * 115, .4 + ink() * 1.1);
+  }
+  ctx.fillStyle = "#223e37";
+  ctx.beginPath();
+  ctx.moveTo(1024, 241);
+  ctx.quadraticCurveTo(1077, 246, 1125, 237);
+  ctx.quadraticCurveTo(1107, 254, 1052, 252);
+  ctx.quadraticCurveTo(1037, 251, 1024, 241);
+  ctx.fill();
+  ctx.fillStyle = "#304a3e";
+  ctx.beginPath();
+  ctx.moveTo(1048, 242);
+  ctx.quadraticCurveTo(1056, 214, 1088, 222);
+  ctx.quadraticCurveTo(1100, 223, 1106, 242);
+  ctx.fill();
+  ctx.strokeStyle = "#233b33";
+  ctx.lineWidth = 2.8;
+  ctx.beginPath();
+  ctx.moveTo(1095, 249);
+  ctx.lineTo(1138, 218);
+  ctx.stroke();
+  for (let i = 0; i < 13000; i++) {
+    ctx.fillStyle = i % 2 ? "#f1e5bb16" : "#1d342916";
+    ctx.fillRect(ink() * w, ink() * h, .35 + ink() * 1.4, .35 + ink() * 1.6);
+  }
+}
+
+function theme(next) {
+  document.documentElement.dataset.theme = next;
+  $("theme-toggle").textContent = next === "dark" ? "宣纸模式" : "深墨模式";
+  $("theme-toggle").setAttribute("aria-pressed", String(next === "dark"));
+  document.querySelector('meta[name="theme-color"]').content = next === "dark" ? "#171d1c" : "#F7F5F0";
+}
+
+const names='臂力 身法 根骨 悟性 福缘'.split(' '), talents='天生神力 踏雪无痕 铜筋铁骨 玲珑剔透 福星高照'.split(' ');
+const grades='凡品 良品 上品 绝世 神话'.split(' '), schools=['剑宗','唐门','少林','武当','魔教'];
+const slots=['外功','主修','辅修一','辅修二','轻功'], equipment=['兵器','护甲','饰品','秘宝'];
+const buffs={gap:'破绽',venom:'剧毒',seal:'封脉',shell:'金刚护盾',force:'太极劲',blood:'燃血',star:'吸星',cloud:'紫霞',ghost:'鬼影',palm:'金刚掌',swift:'疾行',guard:'护体',focus:'凝神',pierce:'破甲',double:'连击',leech:'嗜血'};
+const effects=['破绽必暴','剧毒封脉','护盾反震','卸力反击','燃血吸星'];
+const tips={gap:'破绽减防 25%，配紫霞必暴回气',venom:'每层每回合损失 4% 气血，最多五层，封脉两回合',shell:'开战获得 48% 护盾，反震 35%',force:'卸力 40%，积三层反击',blood:'燃烧当前气血 16%，额外伤害为消耗的两倍',star:'伤害的 30% 转为气血和内力',cloud:'攻击破绽目标必暴，回气 15%',ghost:'每层负面状态增加 8% 闪避',palm:'有护盾时伤害翻倍',swift:'战斗身法 +4',guard:'减伤 25%',focus:'每回合回气 +5',pierce:'忽略 45% 防御',double:'连击率 +22%',leech:'吸血 12%'};
+const library=[];
+function series(type,titles,traits){
+ titles.split(' ').forEach((name,i)=>library.push({name,type,grade:i%5,trait:traits.split(' ')[i]}))
+}
+series('剑','青锋剑 回风剑 两仪剑法 太白剑诀 独孤九剑残篇','pierce double force gap gap')
+series('刀','柴刀诀 奔雷刀 断潮刀 寒山刀 血海魔刀','pierce double leech gap blood')
+series('拳掌','长拳 伏虎掌 五毒掌 大金刚掌 须弥拳','double guard venom palm force')
+series('暗器','飞石术 柳叶镖 锁魂钉 冰魄针 暴雨梨花针','double pierce venom gap venom')
+series('内功','吐纳诀 松风功 铁布衫 紫霞神功 易筋经 养心诀 归元功 金刚不坏体 太极心经 吸星大法 清心诀 抱元功 明镜诀 天罡气 北斗经','focus focus guard cloud shell guard focus shell force star focus guard focus guard focus')
+series('轻功','草上飞 踏苇步 流云步 燕回身 鬼影迷踪步 趟水步 过溪步 凌风渡 摘星步 飞鸿影','swift swift double swift ghost swift double swift double swift')
+const kits=[[3,23,35],[19,20,39],[13,27,35],[2,28,35],[9,29,35]];
+const channels='手太阴肺 手阳明大肠 足阳明胃 足太阴脾 手少阴心 手太阳小肠 足太阳膀胱 足少阴肾 手厥阴心包 手少阳三焦 足少阳胆 足厥阴肝 任脉 督脉 冲脉 带脉 阴跷 阳跷 阴维 阳维'.split(' ');
+const zones='新手村 洛阳城 少林寺 武当山 唐门蜀中 华山之巅 黑木崖 无名荒谷'.split(' ');
+const bosses='拦路虎 金钱帮主 铜人首座 玄虚道长 千机老人 白衣剑客 赤衣教主 无名客'.split(' ').map((name,i)=>({name,hp:90+i*64,atk:11+i*5,def:5+i*3,speed:8+i*2}))
+const actions=[
+'结绳救人 扶正泥像 拦住野牛 下水救人 交还账簿 查验粮仓 替人垫资',
+'送信报官 沿街寻镖 拦下酒盏 补录古谱 追查假银 引舟救人 驱赶恶徒',
+'校勘经文 登楼查钟 拓印原文 踏雪接人 还原证词 引开野猪 运气救人',
+'攀岩探路 封炉散烟 原路寻牌 搭索护桥 破阵引路 还原星图 清查上游',
+'循信救人 分拣药材 结索渡河 拆解铜锁 追索暗号 取药救人 驱蜂护人',
+'放索救人 扫雪拓碑 当众验签 搬开落石 取匣寻主 落子解围 寻访雁主',
+'暗传口信 接应囚徒 捞玉寻主 护送信使 探门引路 纠正旗号 追查祭品',
+'解开机关 引流护画 潜潭探剑 折枝引路 拉绳救人 续完棋局 临摹经文'
+].map(line=>line.split(' '))
+const schemes=['向围观者索取报酬','私藏现场线索','趁乱搜取财物','暗中出售消息','向幕后人讨价','截下旁人谢礼','冒领悬赏']
+const events=[
+'古井传声|井底有人求救 破庙避雨|泥像露出夹层 春耕|水牛挣断缰绳 溪边|药童失足落水 旧宅|墙内藏有账簿 晒谷场|粮袋被人掉包 渡口|船夫遗失渡资',
+'灯会|花灯藏着密信 镖局|押镖人一夜失踪 酒楼|邻桌有人下药 书院|古谱缺失末页 夜市|小贩错收假银 洛河|画舫忽然起火 南门|流民遭人勒索',
+'藏经阁|经书夹有异文 钟楼|铜钟无风自鸣 塔林|石碑遭人涂改 山门|香客被困雪中 戒堂|小僧蒙冤受罚 菜园|野猪撞破篱笆 禅房|住持忽然昏迷',
+'金顶|雷火劈开石壁 丹房|炉烟颜色有异 紫霄宫|道童遗失令牌 云桥|绳索将断 竹林|阵眼隐入雾中 观星台|星图暗藏步法 清泉|山泉忽然变苦',
+'竹楼|机关鸟衔来血书 药圃|毒草混入药篓 栈道|商队遭遇山洪 暗室|铜锁传出异响 蜀道|背篓中留有暗记 茶棚|茶客突然失语 花谷|蜂群围住采药人',
+'朝阳峰|剑客困在绝壁 思过崖|石刻渐被冰封 论剑台|有人暗改签筒 云梯|落石堵住山道 断崖|孤松挂着剑匣 玉泉院|棋局无人能解 雪岭|雁足系着残图',
+'夜宴|杯底有求救字迹 地牢|守卫突然离岗 血池|水面浮出玉佩 崖门|信使身负重伤 密道|灯影指向暗门 哨楼|烽火提前点燃 祭坛|祭品被人换走',
+'荒冢|碑后隐有机关 石窟|泉水淹没壁画 寒潭|水底剑光闪动 枯林|迷雾掩去归路 天坑|绳端系着药囊 孤亭|老者留下残局 无字碑|月下浮现经文'
+].map((pool,z)=>pool.split(' ').map((line,i)=>{
+ const [place,story]=line.split('|')
+ return {place,story,branches:[[actions[z][i],(i+z)%3,11+z],[schemes[i],3+i%2,12+z]]}
+}))
+const pick=n=>Math.floor(Math.random()*n), chance=p=>Math.random()<p;
+const esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const button=(label,action,style='',disabled=false)=>'<button class="'+style+'" onclick="'+action+'" '+(disabled?'disabled':'')+'>'+esc(label)+'</button>'
+const row=(a,b)=>'<div class="row"><span>'+esc(a)+'</span><b>'+esc(b)+'</b></div>'
+const options=(list,label)=>list.map((x,i)=>'<option value="'+i+'">'+esc(label(x,i))+'</option>').join('')
+let s=null,page=0,tab=1,playing=false,speed=1,timer,frames=[],talent=pick(5)
+try{s=readJianghu('save',KEY);theme(window.HubNav?window.HubNav.getResolvedTheme():(localStorage.getItem(THEME_KEY)||'light'))}catch{}
+function toggle(){
+  const next=document.documentElement.dataset.theme==='dark'?'light':'dark';
+  queueMicrotask(plot);
+  theme(next);
+  if(window.HubNav){window.HubNav.setThemeMode(next)}
+  try{localStorage.setItem(THEME_KEY,next)}catch{}
+}
+window.addEventListener('studio:theme-change',e=>{
+  if(e.detail&&e.detail.resolved){theme(e.detail.resolved);queueMicrotask(plot)}
+});
+function log(text,color='plain',art=null){
+ if(art===null&&text.startsWith('击败'))art=s.zone
+ if(s?.track&&/^(拜入|自创绝学|今日开山|击败)|持帖入山/.test(text))record(text)
+ s.logs.push([text,color,art]);s.logs=s.logs.slice(-150)}
+function book(id){return library[id]||s.custom[id-library.length]}
+function stat(i){return s.stats[i]+s.nodes.filter(x=>x===i).length*2+(i===4?s.items[2]:0)}
+function hp(){return 95+stat(2)*7+s.items[1]*8}
+function mp(){return 55+stat(3)*4+s.items[3]*5}
+function heal(){s.hp=hp();s.mp=mp()}
+function begin(){
+ page=0;tab=1
+ const name=$('hero').value.trim()
+ if(!name)return $('hero').focus()
+ const history=s?.history||[], legacy=s?.legacy
+ s={version:1,name,history,stats:Array.from({length:5},(_,i)=>8+pick(4)+(talent===i?4:0)),talent,day:0,zone:0,news:pick(8),sect:-1,rep:[0,0,0,0,0],fame:0,kills:0,honor:0,rage:0,cult:30,qi:35,xp:15,money:40,iron:5,meteor:2,poison:2,gems:2,nodes:Array(20).fill(-1),items:[1,1,1,1],weapon:{heavy:false,affix:pick(4),dur:40,toxin:0},books:{0:1,20:1,35:1},gear:[0,20,-1,-1,35],custom:[],logs:[],won:[],pending:null,end:'',legacy:null}
+ applyBirth()
+ if(legacy?.weapon){s.weapon=legacy.weapon;s.items[0]=legacy.level;if(s.weapon.heavy)s.stats[0]=Math.max(s.stats[0],12)}
+ if(legacy?.book){let id=legacy.id;if(id>=45){s.custom.push(legacy.book);id=45}s.books[id]=legacy.level;s.gear[slot(id)]=id}
+ heal();log(name+'渡江而来，天赋【'+s.birth.traits.join('、')+'】。先拜师，可直接习得一套门派武学。','event');save()
+}
+function slot(id){return book(id).type==='内功'?1:book(id).type==='轻功'?4:0}
+function save(){
+ updateHouse()
+ track()
+ if(s.day>=2232&&!s.end)s.end='寿终正寝'
+ try{writeJianghu('save',KEY,s);$('saved').textContent='已自动保存 · 本机浏览器'}catch{$('saved').textContent='本地保存失败，请导出存档'}
+ render()
+}
+function join(i){
+ reason='拜师';
+ if(s.sect>=0)return
+ s.sect=i;s.rep[i]+=10
+ kits[i].forEach(id=>{s.books[id] ||= 1;s.gear[slot(id)]=id})
+ log('拜入'+schools[i]+'，师父亲授'+kits[i].map(id=>'《'+book(id).name+'》').join('、')+'。已自动装备。','event');save()
+}
+function train(){
+ queueMicrotask(popup)
+ reason='闭关';
+ encounter();s.day+=2;s.qi+=15;s.cult+=8;s.xp+=stat(3)+5;s.rage=Math.max(0,s.rage-3);heal()
+ log('闭关两旬，气血内力回满。真气 +15，修为 +8，心得 +'+(stat(3)+5),'heal');save()
+}
+function learn(id){
+ reason='破境';
+ const cost=s.books[id]*3
+ if(s.books[id]>=10||s.xp<cost)return
+ s.xp-=cost;s.books[id]++;s.day++
+ if(chance(stat(3)/35)&&s.books[id]<10){s.books[id]++;log('灵光一现，额外领悟一重。','event')}
+ log(book(id).name+'已至'+s.books[id]+'重。');save()
+}
+function equip(id,k){
+ reason='换装';
+ const old=s.gear.indexOf(id)
+ if(old>=0)s.gear[old]=s.gear[k]
+ s.gear[k]=id;save()
+}
+function fuse(){
+ reason='融合';
+ const a=+$('a').value,b=+$('b').value,name=$('newname').value.trim()
+ if(a===b||!name||s.stats[3]<=1||s.cult<30)return alert('请选择不同外功并命名，需悟性高于 1、修为 30。')
+ s.stats[3]--;s.cult-=30;s.mp=Math.min(mp(),s.mp)
+ const id=45+s.custom.length
+ s.custom.push({name,type:book(a).type,grade:4,trait:[...new Set([book(a).trait,book(b).trait].join(' ').split(' '))].join(' ')})
+ s.books[id]=1;s.gear[0]=id;log('自创绝学《'+name+'》，兼得两家之长。','event');save()
+}
+function node(i,j){
+ reason='经脉';
+ const cost=i<12?12:24
+ if(s.nodes[i]<0&&s.qi>=cost){s.nodes[i]=5;s.qi-=cost}
+ else if(s.nodes[i]===5&&s.gems&&j<5){s.nodes[i]=j;s.gems--}
+ save()
+}
+const affixes=['嗜血','破甲','连击','凝神']
+function forge(i){
+ reason='锻造';
+ let w=s.weapon
+ if(i<4&&s.iron>=2&&s.meteor){s.items[i]++;s.iron-=2;s.meteor--}
+ if(i===4&&s.meteor){w.affix=(w.affix+1+pick(3))%4;s.meteor--}
+ if(i===5&&s.money>=8){w.dur=40;s.money-=8}
+ if(i===6&&s.poison){w.toxin=5;s.poison--}
+ if(i===7&&stat(0)>=12)w.heavy=!w.heavy
+ if(i===8&&s.money>=15){s.money-=15;s.meteor++}
+ save()
+}
+function travel(z,news=false){
+ queueMicrotask(popup)
+ reason='游历';
+ s.zone=z;tab=1;s.day++
+ if(s.day>=2232){save();return}
+ if(s.rage>=20&&chance(.65)){fight(true);return}
+ if(!news)encounter()
+ if(s.story){save();return}
+ if(news||chance(.55+stat(4)*.03)){
+ s.pending=[z,pick(7),news];log(zones[z]+' · '+events[z][s.pending[1]].story,'event',z)
+ }else{s.money+=8;s.iron++;log('山路平静，护送行商得银 8、玄铁 1。')}
+ save()
+}
+function loot(){
+ const grade=Math.min(4,Math.floor((pick(18)+stat(4)+s.zone+Math.floor(s.extra[1]/5))/7))
+ const id=pick(9)*5+grade
+ if(s.books[id])s.xp+=10
+ else s.books[id]=1
+ log('拾得'+grades[grade]+'《'+book(id).name+'》，重复秘籍折为 10 心得。','event')
+}
+function decide(i){
+ reason='奇遇';
+ const [z,k,news]=s.pending;s.pending=null
+ if(news)s.news=(z+1+pick(7))%8
+ if(i===2){log('你悄然离去。');save();return}
+ const [act,key,target]=events[z][k].branches[i],value=stat(key)+1+pick(10)
+ const moral=i? -2:2
+ s.honor+=moral;s.rage+=i?5:0
+ s.rep=s.rep.map((v,n)=>v+(n===4?-moral:moral))
+ log(act+' · '+names[key]+'检定 '+value+' / '+target+'，侠义 '+(i?'−2，杀气 +5':'+2'))
+ if(value>=target){
+ s.fame+=news?8:3;s.money+=i?26:12;s.gems++;s.iron+=2;s.poison++
+ const gift=['qi','money','cult','xp','poison','meteor','gems','gems'][z]
+ const amount=[12,15,8,14,2,2,2,2][z]
+ const reward=['真气','银两','修为','心得','毒囊','陨铁','内丹','内丹'][z]
+ s[gift]+=amount
+ log(zones[z]+' · '+reward+' +'+amount+'，声望 +'+(news?8:3),'event')
+ if(chance(.3)){s.stats[key]++;log(names[key]+' +1','heal')}
+ log(i?'你截下暗中交易的包裹，独得财物。':'风波平息，乡人送来谢礼。','event');loot()
+ }else{if(!privilege('immortal'))s.hp=Math.max(1,s.hp-18);log('事有不谐，负伤脱身。气血最多 −18。','bad')}
+ save()
+}
+function battle(enemy){
+ let life=enemy.hp,energy=30,shield=0,force=0,stored=0,gap=0,seal=0,poisons=[]
+ const w=s.weapon,usable=w.dur>0,outer=book(s.gear[0]),light=s.gear[4]
+ const traits=new Set()
+ let power=0
+ s.gear.forEach((id,k)=>{
+ if(id<0)return
+ const m=book(id)
+ if(k>0&&k<4&&s.cult<(k===1?5:20)+m.grade*4)return
+ m.trait.split(' ').forEach(t=>traits.add(t))
+ power+=(m.grade+s.books[id])*(k===0?2:k===1?1:.5)
+ })
+ const has=t=>traits.has(t)
+ const agility=stat(1)+s.books[light]+(has('swift')?4:0)
+ const first=agility>=enemy.speed||privilege('instant')
+ const ally=s.house?.members.find(d=>d.station===-2&&d.power>=60)
+ const rounds=[]
+ if(has('shell'))shield=Math.round(hp()*.48)
+ for(let r=1;r<=60&&life>0&&s.hp>0;r++){
+ const lines=[],say=(text,color='plain')=>lines.push([text,color])
+ say('第 '+r+' 回合 · '+(first?'你先手':enemy.name+'先手'),'round')
+ if(r===1&&shield)say('金刚护盾 +'+shield+'，反震三成五。','heal')
+ poisons=poisons.filter(end=>end>=r)
+ if(poisons.length){
+ const loss=Math.ceil(enemy.hp*.04*poisons.length);life-=loss;say('剧毒 '+poisons.length+' 层，无视防御 −'+loss,'bad')
+ }
+ if(r>seal)energy=Math.min(30,energy+6)
+ else say('封脉阻断回气。','bad')
+ s.mp=Math.min(mp(),s.mp+3+(has('focus')?5:0)+(usable&&w.affix===3?5:0))
+ function strike(){
+ const active=s.mp>=8
+ if(active)s.mp-=8
+ const exposed=gap>=r
+ const critical=exposed&&has('cloud')||chance(.05+stat(4)*.01)
+ const cost=active&&has('blood')&&!privilege('immortal')?Math.floor(s.hp*.16):0
+ s.hp-=cost
+ if(cost)say('燃血 −'+cost+' 气血','bad')
+ const defense=enemy.def*(exposed?.75:1)*(has('pierce')||usable&&w.affix===1?.55:1)
+ let damage=Math.max(3,stat(0)*1.5+power+(usable?s.items[0]*3+(w.heavy?9:0):0)+cost*2-defense)
+ damage=Math.round(damage*(active?1:.5)*(has('palm')&&shield?2:1)*(critical?1.6+s.rage*.01:1))
+ if(privilege('instant'))damage=Math.max(damage,life)
+ const dealt=Math.min(life,damage);life-=dealt
+ say('《'+(active?outer.name:'平招')+'》'+(has('palm')&&shield?'护盾双倍 · ':'')+(critical?'暴击 ':'')+damage,critical?'crit':'event')
+ if(exposed&&has('cloud')){s.mp=Math.min(mp(),s.mp+Math.round(mp()*.15));say('紫霞神功 · 破绽必暴，回气 15%。','heal')}
+ const drain=has('star')?.3:has('leech')||usable&&w.affix===0?.12:0
+ if(drain){const n=Math.round(dealt*drain);s.hp=Math.min(hp(),s.hp+n);if(has('star'))s.mp=Math.min(mp(),s.mp+n);say(has('star')?'吸星大法 · 气血与内力各回 '+n:'嗜血 +'+n,'heal')}
+ if(active&&has('gap')&&chance(Math.min(1,.75+stat(3)*.02))){gap=r+2;say('破绽 · 防御降低 25%，持续至第 '+gap+' 回合。','bad')}
+ if(active&&has('venom')||usable&&w.toxin||s.lab.venom){if(s.lab.venom)poisons.push(r+3);poisons.push(r+3);poisons=poisons.slice(-5);seal=r+2;say('剧毒 '+poisons.length+' 层 · 封脉两回合','bad')}
+ }
+ function respond(){
+ const layers=poisons.length+Number(gap>=r)+Number(seal>=r)
+ const bonus=has('ghost')?.08*layers:0
+ if(bonus)say('鬼影迷踪步 · 闪避 +'+layers*8+'%','round')
+ if(chance(Math.min(.9,stat(1)*.007+bonus))){say('你侧身避过来招。','heal');return}
+ const internal=energy>=10
+ if(internal)energy-=10
+ const crit=chance(Math.max(0,.18-stat(2)*.01))
+ let hit=Math.max(2,Math.round((enemy.atk*(internal?1.2:1)-stat(2)*.45-s.items[1]*2)*(has('guard')?.75:1)*(crit?1.6:1)))
+ if(has('force')){
+ const converted=Math.round(hit*.4);stored+=converted;hit-=converted;force++
+ say('卸力 '+converted+' · 太极劲 '+force+'/3','round')
+ if(force===3){life-=stored*3;say('两仪归一 · 无视防御反击 '+stored*3,'crit');stored=force=0}
+ }
+ if(has('shell')){const rebound=Math.round(hit*.35);life-=rebound;say('反震 '+rebound,'crit')}
+ const blocked=Math.min(hit,shield);shield-=blocked;if(privilege('immortal'))hit=blocked
+ s.hp=Math.max(0,s.hp-hit+blocked)
+ say(enemy.name+(internal?'运气出掌':'回身横扫')+(crit?'暴击':'')+'，气血 −'+(hit-blocked)+'，余盾 '+shield,crit?'crit':'plain')
+ }
+ for(const ours of [first,!first]){
+ if(life<=0||s.hp<=0)break
+ if(ours){strike();if(life>0&&chance(Math.min(.8,agility*.012+(has('double')||usable&&w.affix===2?.22:0)))){say('连击！','round');strike()}}
+ else respond()
+ }
+ if(ally&&life>0&&s.hp>0&&ally.bond>=60&&chance(.45)){
+ const burst=Math.round(ally.power*.65+stat(0)*3+ally.bond)
+ life-=burst;say(ally.name+'与你合击【'+['霜河双照','春风化雨','燕舞回澜','幽兰照夜','长虹贯日','星落如棋'][ally.personality]+'】无视防御 −'+burst,'crit')
+ }
+ if(ally&&life>0&&s.hp>0){
+ const assist=5+Math.floor(ally.power/15)+ally.skill*2+ally.blade+Math.floor(ally.bond/10)
+ life-=assist;say(ally.name+'助阵 · '+(ally.art===null?'合击':book(ally.art).name)+' −'+assist,'event')
+ }
+ say('对手 '+Math.max(0,life)+' · 自身 '+s.hp+' · 内力 '+s.mp,'round')
+ rounds.push(lines)
+ }
+ if(s.lab.venom)s.lab.venom--
+ if(usable){w.dur--;if(w.toxin)w.toxin--}
+ return {rounds,won:life<=0&&s.hp>0}
+}
+function fight(hunt=false){
+ reason='战斗';
+ const z=s.zone,enemy=hunt?{...bosses[Math.max(2,z)],name:'正道追捕使'}:bosses[z]
+ const initial=[s.hp,s.mp]
+ const result=battle(enemy)
+ s.day++;frames=result.rounds
+ if(result.won){
+ s.kills++;s.fame+=10+z;s.iron+=3;s.meteor++;s.xp+=15;s.money+=20
+ if(!hunt&&!s.won.includes(z))s.won.push(z)
+ if(hunt)s.rage-=10
+ frames.push([['击败'+enemy.name+'！声望 +'+(10+z)+'，心得 +15，玄铁 +3，陨铁 +1，银 +20。','event']])
+ }else if(!s.hp){s.end='战死';frames.push([['你倒在'+enemy.name+'面前。','crit']])}
+ else frames.push([['六十回合未分胜负，双方收手。','round']])
+ const before=s.logs.slice()
+ frames.flat().forEach(x=>log(...x))
+ playing=true;tab=1;save()
+ $('status').textContent='交锋中 · '+enemy.name+'　开战气血 '+initial[0]+' / 内力 '+initial[1]
+ $('journal').innerHTML=before.map(entry).join('');play()
+}
+function play(){
+ clearTimeout(timer)
+ if(!frames.length||speed===0){playing=false;frames=[];render();return}
+ $('journal').insertAdjacentHTML('beforeend',frames.shift().map(entry).join(''))
+ scrollJournal();timer=setTimeout(play,1100/speed)
+}
+function rate(n){speed=n;if(playing){document.querySelector(".commands").innerHTML=speeds();play()}else render()}
+function entry([text,color,art]){
+ if(Number.isInteger(art)&&titles[art])return '<figure>'+scene(art)+'<figcaption>'+esc(text)+'</figcaption></figure>'
+ return '<p class="'+( ['event','bad','heal','crit','round'].includes(color)?color:'plain')+'">'+esc(text)+'</p>'}
+function scrollJournal(){const el=$('journal');if(el)el.scrollTo({top:el.scrollHeight,behavior:playing?'smooth':'instant'})}
+function finish(){
+ const choice=$('legacy').value
+ s.legacy=choice==='w'?{weapon:{...s.weapon},level:s.items[0]}:{id:+choice,book:book(+choice),level:s.books[choice]}
+ s.history.push([s.name,s.end,s.fame+s.kills*12,s.kills,choice==='w'?'家传神兵':book(+choice).name])
+ s.next=true;draft=rollBirth();talent=pick(5);try{writeJianghu('options',KEY+'-options',mods)}catch{};save()
+}
+function menu(i){page=i;tab=2;render();$("right").scrollTop=0}
+function switchTab(i){tab=i;document.querySelectorAll('.workspace section').forEach((e,k)=>e.classList.toggle('active',i===k))}
+function left(){
+ let html='<h2>侠客根基</h2><p class="event">'+ranks[s.birth.rank]+' · '+s.birth.traits.join('、')+' · '+(schools[s.sect]||'散人')+'</p>'
+ attributes.forEach((n,i)=>html+=row(n,i<5?stat(i):s.extra[i-5]))
+ html+=row('修为 / 真气',s.cult+' / '+s.qi)+row('侠义 / 杀气',s.honor+' / '+s.rage)+'<h3>随身装备</h3>'
+ equipment.forEach((n,i)=>html+=row(n,[s.weapon.heavy?'重刃':'青锋','云衫','玉佩','古镜'][i]+' +'+s.items[i]))
+ html+='<h3>周天经脉</h3><small>正经 12 真气，奇经 24。内丹 '+s.gems+' 颗，每穴可嵌一颗，属性 +2。</small><select id="gem">'+options(names,x=>x)+'</select>'
+ return html+s.nodes.map((v,i)=>button(channels[i]+' · '+(v<0?'打通':v===5?'嵌丹':names[v]+'+2'),'node('+i+',+$(&quot;gem&quot;).value)','wide',v<0?s.qi<(i<12?12:24):v!==5||!s.gems)).join('')
+}
+function manuals(){
+ let html='<h3>武学阁 · 心得 '+s.xp+'</h3><small>主修门槛 5，辅修 20，每升一品另需 4 修为。每重增加战力。</small>'
+ s.gear.forEach((id,k)=>html+=row(slots[k],id<0?'空位':book(id).name))
+ const max=[]
+ for(const key of Object.keys(s.books)){
+ const id=+key,m=book(id),lv=s.books[id],k=slot(id)
+ if(lv===10&&!k)max.push(id)
+ html+='<h3>'+esc(m.name)+' · '+lv+'重</h3><small>'+grades[m.grade]+' · '+m.type+' · '+m.trait.split(' ').map(t=>buffs[t]+' · '+tips[t]).join(' / ')+'</small><br>'
+ if(lv<10)html+=button('修炼 '+lv*3,'learn('+id+')','',s.xp<lv*3)
+ for(const j of k===1?[1,2,3]:[k])html+=button(slots[j],'equip('+id+','+j+')','',s.gear[j]===id||(s.gear[j]<0&&s.gear[1]===id))
+ }
+ html+='<h3>自创绝学</h3><small>两门十重外功，消耗 1 悟性、30 修为。</small>'
+ if(max.length>=2)html+=['a','b'].map(x=>'<select id="'+x+'">'+max.map(id=>'<option value="'+id+'">'+esc(book(id).name)+'</option>').join('')+'</select>').join('')+'<input id="newname" maxlength="16" placeholder="招式名">'+button('融合','fuse()')
+ return html
+}
+function bag(){
+ const w=s.weapon
+ return '<h3>铁匠铺</h3>'+row(w.heavy?'重刃':'青锋',affixes[w.affix])+row('耐久 / 淬毒场次',w.dur+' / '+w.toxin)+row('玄铁 / 陨铁',s.iron+' / '+s.meteor)+row('毒囊',s.poison)+'<p><small>强化每件需玄铁 2、陨铁 1。耐久耗尽后兵器失效。</small></p>'+equipment.map((x,i)=>button('强化'+x,'forge('+i+')','',s.iron<2||!s.meteor)).join('')+['重铸 · 陨铁 1','修理 · 银 8','淬毒 · 毒囊 1',w.heavy?'改轻刃':'改重刃 · 臂力 12','买陨铁 · 银 15'].map((x,i)=>button(x,'forge('+(i+4)+')','wide',[!s.meteor,s.money<8||w.dur===40,!s.poison||w.toxin===5,stat(0)<12,s.money<15][i])).join('')
+}
+function world(){
+ return '<h3>八方行旅</h3>'+(privilege('map')?'<small>全图直达 · 免耗时，跳过奇遇</small>'+zones.map((z,i)=>button(z,'s.zone='+i+';tab=1;save()')).join('')+'<hr>':'')+zones.map((x,i)=>button(x+' · '+bosses[i].name+(s.won.includes(i)?' ✓':''),'travel('+i+')','wide')).join('')+'<h3>门派声望</h3>'+schools.map((x,i)=>row(x,s.rep[i])).join('')+button(s.honor>=0?'拜访义庄郎中 · 侠义 4':'拜访黑市客 · 侠义 −4','visit()','wide',Math.abs(s.honor)<4||s.money<10)+'<small>耗银 10，郎中回满气血内力，黑市客赠秘籍。杀气达 20 可能遭追杀。</small>'
+}
+function visit(){s.money-=10;if(s.honor<0)loot();else{heal();log('郎中替你调息。','heal')}save()}
+function hall(){return '<h3>武林名宿录</h3>'+s.history.map(([n,e,p,k,l])=>row(n+' · '+e,p+' 分 · '+k+' 胜 · '+l)).join('')+'<p>评价 '+(s.fame+s.kills*12)+' 分 · 每胜一场另计 12 分。每旬十日，三十六旬折一岁，八十岁寿终。</p>'+button('金盆洗手归隐','retire()')}
+function retire(){if(confirm('归隐将结束本世，随后可选一件传承。')){s.end='归隐';tab=1;save()}}
+function controls(){
+ if(!playing&&!s.end&&s.story)return storyPanel()
+ if(playing)return speeds()
+ if(s.end)return '<h3>'+s.end+' · 评价 '+(s.fame+s.kills*12)+' 分</h3>择一刻入祠堂<select id="legacy">'+Object.keys(s.books).map(id=>'<option value="'+id+'">'+esc(book(id).name)+' '+s.books[id]+'重</option>').join('')+'<option value="w">家传神兵 +'+s.items[0]+'</option></select>'+button('刻入祠堂，开启下一世','finish()','primary')
+ if(s.pending){
+ const [z,k]=s.pending,e=events[z][k]
+ return '<h3>'+e.place+' · '+e.story+'</h3>'+e.branches.map(([a,key,t],i)=>button(a+' · '+names[key]+' + 1～10 ≥ '+t+(i?' · 据为己有':' · 仗义相助'),'decide('+i+')','wide')).join('')+button('离去','decide(2)')
+ }
+ const b=bosses[s.zone]
+ return (s.politics.cup&&s.house?button('华山大会已开启 · 前往参赛','menu(7)','wide'):'')+'<div class="grid">'+button('江湖游历','travel('+s.zone+')','primary')+button('闭关两旬','train()')+'</div>'+button('挑战 '+b.name+' · 气血 '+b.hp+' / 身法 '+b.speed,'fight()','wide')+speeds()+(s.sect<0?'<h3>择派拜师</h3>'+schools.map((n,i)=>button(n+' · '+effects[i],'join('+i+')')).join(''):'')
+}
+function speeds(){return '<div>战报 '+[1,2,0].map(n=>button(n?n+'×':'瞬间结算','rate('+n+')',speed===n?'primary':'')).join('')+'</div>'}
+function render(){
+ const start=!s||s.next
+ $('chapter').textContent='第 '+((s?.history.length||0)+1)+' 世 · '+(start?'初入江湖':zones[s.zone])
+ $('title').textContent=start?'寒汀行':s.name
+ $('subtitle').textContent=start?'一蓑烟雨，半卷江湖。':(schools[s.sect]||'江湖散人')+' · '+(18+Math.floor(s.day/36))+' 岁 · 历练 '+s.day+' 旬'
+ for(const id of ['news','status','tabs','left','right'])$(id).hidden=start
+ if(start){
+ document.querySelectorAll('.tools button').forEach(b=>b.disabled=false)
+ switchTab(1)
+ $('center').innerHTML=opening()+(s?.legacy?'<p>承自上世 · '+esc(s.legacy.book?.name||'家传神兵')+'</p>':'')+'<form onsubmit="event.preventDefault();begin()"><input id="hero" maxlength="16" required placeholder="输入侠客名号"><button class="primary">踏入江湖</button></form>'
+ return
+ }
+ const locked=playing||s.end||s.pending||s.story
+ $('news').innerHTML='江湖传闻<div><span>'+zones[s.news]+' · '+['渡口急报，村民求援','商会重金寻人','山门告急','掌门遇袭','蜀中暗潮涌动','论剑在即','教中生变','奇光现世'][s.news]+'</span></div>'+button('前往介入','travel(s.news,true)','',!!locked)
+ $('status').innerHTML='<b>'+esc(s.name)+' · '+ranks[s.birth.rank]+' · '+s.birth.traits.join('、')+'</b><div class="meters">'+[['hp','气血',hp()],['mp','内力',mp()]].map(([key,label,max])=>'<div class="meter-row">'+label+'<progress id="'+key+'-bar" max="'+max+'" value="'+s[key]+'"></progress>'+s[key]+' / '+max+'</div>').join('')+'</div><b>银 '+s.money+'　声望 '+s.fame+'　心得 '+s.xp+'</b>'
+ $('tabs').innerHTML=['侠客经脉','江湖见闻','行囊地图'].map((x,i)=>button(x,'switchTab('+i+')')).join('')
+ $('left').innerHTML=left()
+ $('center').innerHTML='<h2>江湖见闻 · '+zones[s.zone]+'</h2><div id="journal" class="log" role="log">'+s.logs.map(entry).join('')+'</div><div class="commands">'+controls()+'</div>'
+ $('right').innerHTML='<nav>'+['武学阁','背包锻造','江湖地图','名宿祠堂',s.house?'宗门弟子':'开宗立派','丹青录','丹房','宗门争霸'].map((x,i)=>button(x,'menu('+i+')',page===i?'primary':'')).join('')+'</nav><div id="panel">'+[manuals,bag,world,hall,sectPanel,journalPanel,pharmacy,politics][page]()+'</div>'
+ $('panel').inert=!!locked;$('left').inert=!!locked
+ document.querySelectorAll('.tools button').forEach(b=>b.disabled=playing&&b.id!=='sky')
+ switchTab(tab);scrollJournal();plot()
+ if(s.politics.raid&&s.house&&!locked)$('news').innerHTML=defense()
+}
+function transfer(input){
+ if(!input&&!s)return alert('请先创建侠客。')
+ $('content').innerHTML='<h2>'+(input?'导入':'导出')+'存档码</h2><textarea id="code" rows="6" maxlength="2000000"></textarea>'+button(input?'确认替换当前进度':'复制存档码',input?'restoreCode()':'copyCode()','primary')
+ $('modal').showModal()
+ if(!input){
+ const bytes=new TextEncoder().encode(JSON.stringify(s))
+ $('code').value=btoa(Array.from(bytes,b=>String.fromCharCode(b)).join(''))
+ $('code').readOnly=true;$('code').select()
+ }
+}
+async function copyCode(){
+ $('code').select()
+ try{await navigator.clipboard.writeText($('code').value)}catch{document.execCommand('copy')}
+}
+function restoreCode(){
+ try{
+ const raw=atob($('code').value.trim())
+ const data=JSON.parse(new TextDecoder().decode(Uint8Array.from(raw,c=>c.charCodeAt(0))))
+ const num=(n,max=1e9)=>Number.isSafeInteger(n)&&n>=0&&n<=max
+ const vector=(a,n,max)=>Array.isArray(a)&&a.length===n&&a.every(x=>num(x,max))
+ const validBook=m=>m&&typeof m.name==='string'&&['剑','刀','拳掌','暗器'].includes(m.type)&&m.grade===4&&m.trait.split(' ').every(t=>Object.hasOwn(buffs,t))
+ const weapon=w=>num(w.affix,3)&&num(w.dur,40)&&num(w.toxin,5)&&typeof w.heavy==='boolean'
+ if(data.version!==1||typeof data.name!=='string'||!vector(data.stats,5,99999)||!vector(data.items,4)||!num(data.zone,7)||!num(data.news,7)||!num(data.talent,4)||!weapon(data.weapon)||
+ !Array.isArray(data.custom)||!data.custom.every(validBook)||!Object.entries(data.books).every(([k,v])=>String(+k)===k&&num(+k,44+data.custom.length)&&num(v,10)&&v>0)||
+ !Array.isArray(data.gear)||data.gear.length!==5||!data.gear.every((id,k)=>id===-1&&[2,3].includes(k)||num(id)&&data.books[id]&&(k===0?id<20||id>=45:k===4?id>=35&&id<45:id>=20&&id<35))||
+ data.nodes.length!==20||!data.nodes.every(n=>n===-1||num(n,5))||!data.logs.every(x=>Array.isArray(x)&&typeof x[0]==='string')||!data.history.every(x=>Array.isArray(x)&&x.length===5)||!data.won.every(x=>num(x,7))||
+ !data.rep.every(Number.isSafeInteger)||data.rep.length!==5||!Number.isSafeInteger(data.honor)||!(data.sect===-1||num(data.sect,4))||!['','战死','归隐','寿终正寝'].includes(data.end)||
+ !'day fame kills rage cult qi xp money iron meteor poison gems hp mp'.split(' ').every(k=>num(data[k]))||
+ data.pending&&(!Array.isArray(data.pending)||!num(data.pending[0],7)||!num(data.pending[1],6))||
+ data.next&&!(data.legacy.weapon?weapon(data.legacy.weapon)&&num(data.legacy.level):num(data.legacy.id)&&num(data.legacy.level,10)&&(data.legacy.id<45||validBook(data.legacy.book))))throw Error()
+ const t=data.track,p=data.politics,l=data.lab
+ if(t&&(![t.base,t.last].every(a=>Array.isArray(a)&&a.length===metrics.length&&a.every(Number.isFinite))||
+ !Array.isArray(t.points)||!t.points.length||!t.points.every(a=>vector(a,4,1e12))||
+ ![t.changes,t.bio].every(a=>Array.isArray(a)&&a.every(v=>typeof v==='string'))))throw Error()
+ if(l&&(!vector(l.herbs,4)||!vector(l.pills,4)||!num(l.venom)))throw Error()
+ if(p&&(!vector(p.pages,5)||!Array.isArray(p.ties)||p.ties.length!==5||!p.ties.every(Number.isSafeInteger)||![p.wins,p.due,p.year].every(v=>num(v))))throw Error()
+ if(data.story&&(!Array.isArray(data.story)||!num(data.story[0],data.house.members.length-1)||!num(data.story[1],29)))throw Error()
+ s=migrate(data);initV4(true);mods=s.mods;selected=0;page=0;tab=1;$('modal').close();save()
+ }catch{alert('存档码无效或版本不符。')}
+}
+const ranks=['凡品','良品','上品','绝世','仙品']
+const attributes=[...names,'魅力','气运']
+const caps=[68,80,94,112,140]
+const gifts=['鸿蒙圣体','剑心通明','紫气东来','踏月凌空','力拔山河','国色天香','天命所归']
+const giftStat=[2,3,4,1,0,5,6]
+const buildings=['议事厅','练功房','藏经阁','药园']
+const fields={hp:'气血',mp:'内力',money:'银两',cult:'修为',fame:'名望',rage:'杀气',honor:'侠义',qi:'真气',xp:'心得'}
+const defaults=()=>({enabled:false,immortal:false,instant:false,map:false,found:false})
+let rankLocked=false,draft,mods=defaults(),selected=0
+function rollBirth(rank,full=false){
+ const n=pick(100)
+ rank??=n<45?0:n<75?1:n<92?2:n<99?3:4
+ const points=Array(7).fill(full?20:6)
+ for(let i=42;i<caps[rank]&&!full;i++){
+  const pool=points.map((v,k)=>k).filter(k=>points[k]<20)
+  points[pool[pick(pool.length)]]++
+ }
+ const pool=rank>=3?gifts.slice():talents.slice(),traits=[]
+ while(traits.length<[1,1,2,2,3][rank])traits.push(pool.splice(pick(pool.length),1)[0])
+ return {rank,points,traits}
+}
+function migrate(x){
+ x.birth??={rank:0,points:[...x.stats,9,9],traits:[talents[x.talent]]}
+ x.extra??=x.birth.points.slice(5)
+ x.mods={...defaults(),...x.mods}
+ x.house??=null
+ const b=x.birth,h=x.house
+ const number=n=>Number.isSafeInteger(n)&&n>=0
+ if(!number(b.rank)||b.rank>4||!Array.isArray(b.traits)||!b.traits.every(t=>[...talents,...gifts].includes(t))||!Array.isArray(x.extra)||x.extra.length!==2||!x.extra.every(number)||!Object.values(x.mods).every(v=>typeof v==='boolean'))throw Error()
+ if(h!==null){
+  if(typeof h.name!=='string'||typeof h.motto!=='string'||!number(h.art)||!Object.hasOwn(x.books,h.art)||!Array.isArray(h.levels)||h.levels.length!==4||!h.levels.every(number)||![h.stones,h.pills,h.last].every(number)||!Array.isArray(h.members))throw Error()
+  for(const d of h.members){
+   if(![d.name,d.face,d.pose,d.origin].every(t=>typeof t==='string')||![d.age,d.rank,d.bond,d.power,d.skill,d.blade].every(number)||d.rank>4||d.bond>100||!Number.isInteger(d.station)||d.station< -2||d.station>7||!(d.art===null||number(d.art)&&Object.hasOwn(x.books,d.art)))throw Error()
+  }
+ }
+ return x
+}
+function privilege(key){return mods.enabled&&mods[key]}
+function opening(){
+ return '<h2>先天命格 · <span class="event">'+ranks[draft.rank]+'</span></h2><p>初始点数上限 '+caps[draft.rank]+' · 每项至多 20，天赋另计</p><div class="birth">'+attributes.map((x,i)=>row(x,draft.points[i])).join('')+'</div><h3>'+draft.traits.map(t=>t+' · '+attributes[gifts.includes(t)?giftStat[gifts.indexOf(t)]:talents.indexOf(t)]+' +4').join('　')+'</h3>'+
+ button('重塑命格（随机刷新）','reroll()')+(mods.enabled?button(rankLocked?'解除锁定':'锁定仙品','rankLocked=!rankLocked;reroll()')+button('仙品 · 属性拉满','reroll(4,true)','primary'):'')+'<hr>'
+}
+function reroll(rank,full){
+ const name=$('hero').value
+ draft=rollBirth(mods.enabled&&rankLocked?4:rank,full);render();$('hero').value=name
+}
+function applyBirth(){
+ const stats=draft.points.slice()
+ for(const t of draft.traits)stats[gifts.includes(t)?giftStat[gifts.indexOf(t)]:talents.indexOf(t)]+=4
+ s.birth=draft;s.stats=stats.slice(0,5);s.extra=stats.slice(5);s.mods=mods;s.house=null;selected=0
+}
+function updateHouse(){
+ const h=s.house
+ if(!h||h.last>=s.day)return
+ const elapsed=s.day-h.last
+ h.last=s.day
+ const [hall,gym,archive,garden]=h.levels
+ h.stones+=elapsed*hall
+ s.money+=elapsed*(hall*3+h.members.filter(d=>d.station>=0).length*6)
+ h.pills+=elapsed*garden
+ s.lab.herbs=s.lab.herbs.map(n=>n+elapsed*garden)
+ for(const d of h.members){
+  d.power+=elapsed*gym*(1+d.rank)
+  if(d.art!==null)d.skill=Math.min(2+d.rank*2,d.skill+elapsed*archive)
+ }
+}
+function eligible(){return !!s.house||s.fame>=1000||privilege('found')}
+function artOptions(id){
+ return Object.keys(s.books).map(k=>'<option value="'+k+'" '+(+k===id?'selected':'')+'>'+esc(book(k).name)+'</option>').join('')
+}
+function found(){
+ reason='立宗';
+ const name=$('houseName').value.trim(),motto=$('motto').value.trim()
+ if(!name||!motto)return alert('请填写宗门名称与宗旨。')
+ s.house={name,motto,art:+$('art').value,levels:[1,1,1,1],stones:12,pills:0,last:s.day,members:[]}
+ log('今日开山立派，立号「'+name+'」。','event');save()
+}
+function recruit(){
+ reason='招贤';
+ if(s.house.members.length>=40)return alert("四十席已满。")
+ if(s.money<40||s.fame<20)return
+ const h=s.house
+ s.money-=40;s.fame-=20
+ const rank=mods.enabled?+$('quality').value:-1
+ const take=list=>list[pick(list.length)]
+ const d={name:take([... '沈柳叶陆秦云江白苏林'])+take('清和 听晚 拂雪 兰舟 照影 明霜 疏桐 知微'.split(' ')),age:18+pick(15),origin:take(['落难世家之女','隐世药谷传人','江南绣坊掌柜','边城镖师','山中采茶人']),face:take(['眉目如画','明眸皓齿','双眉入鬓','眼若秋水'])+'，'+take(['清冷出尘','笑意盈盈','神采飞扬','温润安静']),pose:take(['身姿挺拔','高挑修长','身形轻盈'])+'，'+take(['步履如风','英气勃勃','举止从容']),rank:rank<0?rollBirth().rank:rank,bond:Math.min(80,10+s.extra[0]),power:0,skill:0,art:null,blade:0,station:-1}
+ selected=h.members.push(d)-1
+ log(d.name+'持帖入山，拜入门下。','event');save()
+}
+function disciple(){return s.house?.members[selected]}
+function selectMember(i){selected=i;save();if($('modal').open)sky()}
+function upgrade(i){
+ reason='建筑';
+ const h=s.house,cost=h.levels[i]*8
+ if(h.stones<cost)return
+ h.stones-=cost;h.levels[i]++;save()
+}
+function teach(action){
+ reason='传功';
+ const h=s.house,d=disciple()
+ if(action===0){if(s.cult<10)return;s.cult-=10;d.power+=30}
+ if(action===1){if(d.art!==h.art)d.skill=1;d.art=h.art}
+ if(action===2){if(s.iron<2||!s.meteor)return;s.iron-=2;s.meteor--;d.blade=s.items[0]+3}
+ if(action===3){s.day++;d.power+=10;s.xp+=5}
+ if(action===4){if(!h.pills)return;h.pills--;d.power+=15}
+ d.bond=Math.min(100,d.bond+5)
+ log(['传功指点','赐予镇派秘籍','赐予仿铸神兵','游历切磋','赐予修为丹'][action]+' · '+d.name+'，羁绊 '+d.bond,'heal');save()
+}
+function station(n){
+ const d=disciple()
+ if(n!==-1&&d.power<60)return
+ for(const m of s.house.members)if(m.station===n)m.station=-1
+ d.station=n;save()
+}
+function memberList(){
+ return '<select aria-label="弟子名册" onchange="selectMember(+this.value)">'+s.house.members.map((d,i)=>'<option value="'+i+'" '+(i===selected?'selected':'')+'>'+esc(d.name)+' · '+ranks[d.rank]+'</option>').join('')+'</select>'
+}
+function sectPanel(){
+ if(!eligible())return '<h3>名望 '+s.fame+' / 1000</h3>扬名江湖后可自立门户。'
+ const h=s.house
+ if(!h)return '<h3>开宗立派</h3><input id="houseName" maxlength="18" placeholder="宗门名称"><input id="motto" maxlength="60" placeholder="宗门宗旨"><label>镇派武学<select id="art">'+artOptions()+'</select></label>'+button('开山立派','found()','primary')
+ let html='<h3>'+esc(h.name)+'</h3><p>'+esc(h.motto)+'</p>镇派武学<select onchange="s.house.art=+this.value;save()">'+artOptions(h.art)+'</select>'+row('灵石 / 修为丹',h.stones+' / '+h.pills)+'<small>每旬议事厅产灵石与银，练功房增修为，藏经阁助悟招，药园制丹。</small><div class="grid">'+buildings.map((x,i)=>button(x+' '+h.levels[i]+'级 · '+h.levels[i]*8+'石','upgrade('+i+')','',h.stones<h.levels[i]*8)).join('')+'</div>'
+ if(mods.enabled)html+='<select id="quality" aria-label="招贤资质"><option value="-1">随机资质</option>'+options(ranks,x=>'指定'+x)+'</select>'
+ html+=button('发布招贤令 · 名望20 银40','recruit()','wide primary',s.fame<20||s.money<40)
+ const d=disciple()
+ if(!d)return html
+ return html+memberList()+picture(portraits[d.pic],d.name,'portrait')+gallery(d)+button('赏立绘','admire()')+button('闭关双修','pair()','',d.bond<60)+row(personalities[d.personality],bond(d)+' · 容貌 '+d.beauty)+'<article><h3>'+esc(d.name)+' · 女 · '+d.age+' 岁</h3><small>'+esc(d.origin)+'</small><p>'+esc(d.face)+'。'+esc(d.pose)+'。</p>'+row('修为 / 羁绊',d.power+' / '+d.bond)+row('境界',realm(d.power))+row(d.art===null?'尚未授艺':book(d.art).name,d.skill+' / '+(2+d.rank*2)+'重')+row('神兵加成',d.blade)+'</article>'+['传功 · 10修为','赐镇派秘籍','赐神兵 · 2玄铁1陨铁','游历切磋 · 1旬','赐丹 · 1枚'].map((x,i)=>button(x,'teach('+i+')','',[s.cult<10,d.art===h.art,s.iron<2||!s.meteor,false,!h.pills][i])).join('')+'<p><small>修为达 60 可随行或镇守，每处驻守每旬得银 6。</small></p><select aria-label="弟子差遣" onchange="station(+this.value)" '+(d.power<60?'disabled':'')+'>'+['随行助战','留山修行',...zones.map(z=>'镇守'+z)].map((x,i)=>'<option value="'+(i-2)+'" '+(d.station===i-2?'selected':'')+'>'+x+'</option>').join('')+'</select>'
+}
+function realm(n){return n>=300?'宗师':n>=120?'大成':n>=60?'登堂':n>=30?'初窥':'入门'}
+function syncMods(){
+ if(!s||s.next){
+  if(s){s.mods=mods;try{writeJianghu('save',KEY,s)}catch{}}
+  try{writeJianghu('options',KEY+'-options',mods)}catch{}
+  const name=$('hero').value;render();$('hero').value=name
+ }else{s.mods=mods;save()}
+}
+function changeMod(key,value){mods[key]=value;syncMods();sky()}
+function setNum(i,value){
+ reason='天机';
+ const key=Object.keys(fields)[i],index=i-Object.keys(fields).length
+ const limit=key==='hp'?hp():key==='mp'?mp():key?99999999:9999
+ const min=key==='honor'?-999999:!key||key==='hp'?1:0
+ const n=Math.min(limit,Math.max(min,Math.trunc(+value)||0))
+ if(key)s[key]=n
+ else if(index<5)s.stats[index]=n
+ else s.extra[index-5]=n
+ s.hp=Math.min(s.hp,hp());s.mp=Math.min(s.mp,mp());save();sky()
+}
+function grant(i){
+ reason='天机';
+ if(i===0)s.books[+$('giftBook').value]=10
+ if(i===1)s.nodes=s.nodes.map(n=>n<0?5:n)
+ if(i===2){s.weapon={heavy:stat(0)>=12,affix:+$('suffix').value,dur:40,toxin:5};s.items[0]=Math.max(99,s.items[0])}
+ log(['秘籍已至十重','二十脉俱通','神兵已装备'][i],'event');save();sky()
+}
+function editMember(key,value){
+ reason='天机';
+ const d=disciple()
+ if(key==='face'||key==='pose')d[key]=value
+ else d[key]=Math.max(0,Math.min(key==='rank'?4:key==='bond'?100:999999,Math.floor(+value)||0))
+ d.skill=Math.min(d.skill,2+d.rank*2)
+ if(d.power<60)d.station=-1
+ save();sky()
+}
+function sky(){
+ if(playing){clearTimeout(timer);playing=false;frames=[];render()}
+ const modal=$('modal'),pos=modal.open?modal.scrollTop:0
+ const toggleBox=(key,title)=>'<label><input type="checkbox" onchange="changeMod(&quot;'+key+'&quot;,this.checked)" '+(mods[key]?'checked':'')+'>'+title+'</label>'
+ let html='<h2>天机 · 山河卷 V4.0</h2>'+toggleBox('enabled','开启作弊模式')
+ if(mods.enabled&&(!s||s.next))html+='<p>关闭面板后，可锁定仙品或将初始属性拉满。</p>'
+ else if(mods.enabled&&!s.end){
+ html+='<h3>山河特权</h3>'+['全员羁绊拉满','发放丹药与药材','立即踢馆','开启华山大会'].map((x,i)=>button(x,'reward('+i+')','',i!==1&&!s.house)).join('')+(disciple()?gallery(disciple()):'')
+ html+='<div class="grid">'+['锁血无敌','一击必杀','全图直达','解锁立宗'].map((x,i)=>toggleBox(['immortal','instant','map','found'][i],x)).join('')+'</div><h3>即时修改</h3><small>气血、内力以当前上限为准。输入后离开输入框即可保存。</small>'
+ const values=[...Object.keys(fields).map(k=>s[k]),...s.stats,...s.extra]
+ html+=[...Object.values(fields),...attributes].map((label,i)=>'<div class="edit"><label for="v'+i+'">'+label+'</label><input type="number" id="v'+i+'" value="'+values[i]+'" onchange="setNum('+i+',this.value)">'+button('+10万','setNum('+i+','+(values[i]+100000)+')')+button('拉满','setNum('+i+',1e10)')+'</div>').join('')
+ html+='<h3>武学与神兵</h3><select id="giftBook">'+options([...library,...s.custom],m=>m.name)+'</select>'+button('一键圆满','grant(0)')+button('打通全部经脉','grant(1)')+'<select id="suffix">'+options(affixes,x=>x)+'</select>'+button('生成神兵 · +99','grant(2)')
+ const d=disciple()
+ if(d)html+='<h3>弟子 · '+realm(d.power)+'</h3>'+memberList()+'资质<select onchange="editMember(&quot;rank&quot;,this.value)">'+ranks.map((x,i)=>'<option value="'+i+'" '+(i===d.rank?'selected':'')+'>'+x+'</option>').join('')+'</select>'+Object.entries({bond:'好感度',power:'修为（60 登堂，120 大成，300 宗师）',face:'容貌',pose:'体态'}).map(([k,label])=>'<label>'+label+'<input maxlength="120" type="'+(typeof d[k]==='number'?'number':'text')+'" value="'+esc(d[k])+'" onchange="editMember(&quot;'+k+'&quot;,this.value)"></label>').join('')
+ }
+ $('content').innerHTML=html
+ if(!modal.open)modal.showModal()
+ modal.scrollTop=pos
+}
+const portraits=Array.from({length:40},(_,i)=>'disciples/disciple_'+String(i+1).padStart(2,'0')+'.png')
+const personalities=['清冷剑痴','温柔贤淑','娇蛮师妹','腹黑病娇','豪爽女侠','古灵精怪']
+const titles=['渡口春潮','夜宴','禅院','武当云海','竹林夜雨','华山论剑','黑木崖','荒谷古洞','丹炉','宗门山门','月下论剑','山门告急']
+const metrics=[...attributes,'综合战力','气血上限','内力上限','名望','杀气','侠义','银两','修为','心得','真气']
+let chart=0,reason='',fire=1
+function fallback(img){
+ img.onerror=null
+ img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="#efe6ce"/><circle cx="280" cy="87" r="38" fill="#ae4f39"/><path fill="#70877b" d="M0 190L90 64 180 160 235 128 400 212V300H0"/><path fill="#304c46" d="M0 240L130 143 210 220 327 126 400 182V300H0"/><rect x="12" y="12" width="376" height="276" fill="none" stroke="#af8150" stroke-width="3"/></svg>')
+}
+function picture(path,label,css='scene'){
+ return '<img class="'+css+'" src="assets/'+path+'" alt="'+esc(label)+'" onerror="fallback(this)">'
+}
+function scene(i){return picture('events/'+i+'.png',titles[i])}
+function assignPortraits(){
+ const used=new Set()
+ for(const d of s.house?.members||[]){
+  if(!Number.isInteger(d.personality)||d.personality<0||d.personality>5)d.personality=pick(6)
+  if(!Number.isInteger(d.pic)||!portraits[d.pic]||used.has(d.pic))d.pic=portraits.findIndex((_,i)=>!used.has(i))
+  used.add(d.pic)
+  if(!Number.isInteger(d.beauty))d.beauty=65+pick(25)
+ }
+}
+function gallery(d){
+ return '<select aria-label="立绘编号" onchange="swapPortrait(+this.value)">'+portraits.map((_,i)=>'<option value="'+i+'" '+(d.pic===i?'selected':'')+'>立绘 '+(i+1)+(s.house.members.some(m=>m!==d&&m.pic===i)?' · 交换':'')+'</option>').join('')+'</select>'
+}
+function swapPortrait(i){
+ const d=disciple(),other=s.house.members.find(m=>m.pic===i)
+ if(other)other.pic=d.pic
+ d.pic=i;save()
+ if($('modal').open)sky()
+}
+function admire(){
+ $('content').innerHTML=picture(portraits[disciple().pic],disciple().name,'portrait')
+ $('modal').showModal()
+}
+function values(){
+ const stats=attributes.map((_,i)=>i<5?stat(i):s.extra[i-5])
+ const strength=Math.round(stats.reduce((a,b)=>a+b)*6+hp()+mp()+s.cult/3+s.items.reduce((a,b)=>a+b)*25+s.gear.reduce((v,id)=>id<0?v:v+20*s.books[id]+15*book(id).grade,0))
+ return [...stats,strength,hp(),mp(),s.fame,s.rage,s.honor,s.money,s.cult,s.xp,s.qi]
+}
+function dateOf(day){return '第'+(1+Math.floor(day/36))+'年'+(1+Math.floor(day%36/3))+'月'}
+function initV4(old){
+ assignPortraits()
+ s.lab??={herbs:[0,0,0,0],pills:[0,0,0,0],venom:0}
+ s.politics??={ties:[0,0,0,0,0],pages:[0,0,0,0,0],raid:false,due:s.day+12,cup:false,year:Math.floor(s.day/180),wins:0}
+ const v=values()
+ s.track??={base:v,last:v,changes:[],points:[[s.day,v[7],s.fame,s.rage]],bio:[dateOf(s.day)+' · '+s.name+'，'+ranks[s.birth.rank]+'命格。'+(old?'旧卷续记，自此日计起。':'渡江入世。')]}
+ reason=''
+}
+function track(){
+ if(!s.track)initV4(false)
+ assignPortraits()
+ const t=s.track,v=values(),diff=[]
+ v.forEach((n,i)=>{const delta=n-t.last[i];if(delta)diff.push(metrics[i]+' '+(delta>0?'+':'')+delta)})
+ if(diff.length){
+ t.changes.unshift(dateOf(s.day)+' · '+(reason||'江湖行事')+' · '+diff.join('，'))
+ t.changes.length=Math.min(50,t.changes.length)
+ t.points.push([s.day,v[7],s.fame,s.rage]);t.last=v
+ }
+ reason=''
+ const p=s.politics
+ if(s.house&&s.day>=p.due&&s.fame>=100){p.raid=true;p.due=s.day+Math.max(5,16-Math.floor(s.fame/300))}
+ if(Math.floor(s.day/180)>p.year){p.cup=true;p.year=Math.floor(s.day/180)}
+}
+function record(text){s.track.bio.push(dateOf(s.day)+' · '+text)}
+function journalPanel(){
+ const t=s.track
+ return '<h3>丹青录 · 一生行迹</h3><select onchange="chart=+this.value;plot()">'+['综合战力','七维雷达','名望与杀气'].map((x,i)=>'<option value="'+i+'" '+(chart===i?'selected':'')+'>'+x+'</option>').join('')+'</select><canvas id="curve" width="640" height="430"></canvas><small>黛青 · '+['战力','当前','名望'][chart]+'　朱砂 · '+['开卷','初始','杀气'][chart]+'</small>'+row('维度','初始 → 当前（净增）')+metrics.map((x,i)=>row(x,t.base[i]+' → '+t.last[i]+' ('+(t.last[i]>=t.base[i]?'+':'')+(t.last[i]-t.base[i])+')')).join('')+'<h3>侠客本纪</h3>'+button('复制本纪','copyBio()')+t.bio.map(x=>'<p>'+esc(x)+'</p>').join('')+'<h3>最近五十条</h3>'+t.changes.map(x=>'<p>'+esc(x)+'</p>').join('')
+}
+async function copyBio(){
+ const text=s.track.bio.join('\n')
+ try{await navigator.clipboard.writeText(text);$('saved').textContent='本纪已复制'}catch{
+ $('content').innerHTML='<textarea rows="10" id="bio"></textarea>'; $('bio').value=text;$('modal').showModal();$('bio').select();document.execCommand('copy')
+ }
+}
+function plot(){
+ const c=$('curve');if(!c)return
+ const ctx=c.getContext('2d'),t=s.track,colors=getComputedStyle(document.body)
+ ctx.clearRect(0,0,640,430);ctx.font='26px sans-serif';ctx.textAlign='center';ctx.lineWidth=5
+ ctx.fillStyle=colors.getPropertyValue('--ink')
+ function line(points,red){
+ ctx.strokeStyle=colors.getPropertyValue(red?'--seal':'--teal')
+ ctx.beginPath();points.forEach(([x,y])=>ctx.lineTo(x,y));ctx.stroke()
+ const [x,y]=points.at(-1);ctx.beginPath();ctx.arc(x,y,6,0,7);ctx.stroke()
+ }
+ if(chart===1){
+ const max=Math.max(...t.last.slice(0,7),...t.base.slice(0,7))
+ function xy(i,r){return [320+Math.sin(i*2*Math.PI/7)*r,220-Math.cos(i*2*Math.PI/7)*r]}
+ attributes.forEach((a,i)=>ctx.fillText(a,...xy(i,185)))
+ for(const data of [t.base,t.last])line(Array.from({length:8},(_,i)=>xy(i,data[i%7]*145/max)),data===t.base)
+ }else{
+ const keys=chart?[2,3]:[1]
+ const max=t.points.reduce((a,p)=>Math.max(a,...keys.map(k=>p[k])),1)
+ for(let i=0;i<=4;i++)ctx.fillText(Math.round(max*i/4),80,370-i*80)
+ const points=k=>t.points.map((p,i)=>[160+450*i/Math.max(1,t.points.length-1),360-p[k]*320/max])
+ keys.forEach(k=>line(points(k),k===3))
+ if(!chart)line(points(1).slice(0,1),true)
+ ctx.fillText('开卷',163,411);ctx.fillText(dateOf(s.day),525,411)
+ }
+}
+const plots=[
+'月下论剑|陪她拆解败招|邀她再比一场','剑穗断裂|替她重结|让她换剑','古谱疑云|共同参悟|收回藏书','雪峰试锋|并肩登顶|劝她折返','败给同门|复盘剑路|暂缓论剑',
+'药庐夜灯|陪她照料伤者|催她回房','故园来信|送她还乡|劝她留下','饥民求助|开仓赈济|只赠路费','寒夜缝衣|递上一盏热茶|提醒她早课','伤鹤折翼|帮她包扎|交给猎户',
+'走火入魔|渡气疏导|严令停练','旧仇上门|替她作证|让她独自应对','赌约难收|陪她赴约|代她认输','雨中争执|听完缘由|责罚双方','生辰失约|补办家宴|送一封字帖',
+'暗阁密信|与她设局|当众拆信','疑心旧友|陪她核实|一笑置之','梦魇惊醒|庭前守夜|叫她静坐','失窃玉簪|追查真相|另买一枚','叛徒求饶|听她陈情|独自裁定',
+'镖局告急|并肩护镖|留守山门','侠客蒙冤|陪她作证|静待官府','渡口豪赌|与她同舟|劝她上岸','山洪围村|携手救援|请人代劳','擂台邀约|替她擂鼓|要求弃权',
+'秘境探险|与她探洞|封存地图','机关木鸟|帮忙试飞|收起零件','夜市猜灯|携手解谜|催她赶路','易容奇计|配合演戏|叫破身份','古井回声|结绳探底|填平井口'
+].map(x=>x.split('|'))
+function bond(d){return d.bond>=90?'生死相随':d.bond>=60?'倾心':d.bond>=30?'敬重':'初识'}
+function encounter(){
+ const members=s.house?.members
+ if(!members?.length||s.story||!chance(.65))return
+ const i=members.findIndex(d=>d.station===-2)
+ const id=i<0?pick(members.length):i
+ s.story=[id,members[id].personality*5+pick(5)]
+ tab=1
+}
+const storyText=[
+'月光落满演武场。她把今日落败的最后一招，独自演了整整三十遍。','师门旧穗断在雪里。她握着残线，说这是母亲留给她的最后一样东西。','残谱末页的笔迹忽然变了。她疑心有人故意留下了一条岔路。','最后一段冰阶只能容一人侧身而过，她却说山顶有人等她赴约。','同门散去后，她仍在沙地上画着脚印，找寻败因。',
+'药庐里只剩最后一盏灯，她已守着受伤的樵夫两夜未眠。','一封家书绕了三座城才送到。信里说老宅门前的梨树又开花了。','山下饥民连夜叩门，她捧着库房钥匙，等你点头。','雨声里，她正给明日下山的弟子们缝补斗篷。','折翼白鹤落在药园。她托着它走来，袖角沾满露水。',
+'行功至半，她额上冷汗涔涔，迟迟无法归息。','旧日仇家持一纸假状登门，众人都要她先自证清白。','她与邻派立下的赌约今日到期，对方却临时换了高手。','雨廊下争执声骤停。她垂下眼，掌心攥着一张破损的药方。','你赶回山门时，寿面已经凉了。她把另一副碗筷悄悄收了起来。',
+'密信约她子夜独赴暗阁。她在纸背认出了故人的暗号。','多年故友突然重现，讲述的往事却与她的记忆相差一日。','她从旧日山火的梦里惊醒，独自在院中坐到月落。','她母亲的玉簪不翼而飞，窗台上留着半枚泥印。','逃走的叛徒跪在山阶上。她说还有一件事未曾禀报。',
+'急镖困在渡口。她已备好两匹快马，一匹特意留给了你。','衙门贴出的通缉令上，竟是昨日救过她的无名侠客。','渡船将发，她与船家赌下一壶酒，要抢在暴雨前赶到对岸。','河水漫过石桥，村中尚有数户老人没有撤离。','擂台旗上写着她的名字。她笑问你可愿做这场比试的鼓手。',
+'洞口石门每逢月圆才开一刻。她已点起两支松明。','木鸟第三次栽进池塘，她捞起残翼，又画了一张新图。','灯市最后一盏走马灯无人猜中，她偏说谜底就在你身上。','她扮成说书人混入茶楼，还故意将你说成了故事里的大盗。','井下的回声比平常慢了一拍。她怀疑石壁后还有一间密室。']
+function storyPanel(){
+ const [id,k]=s.story,d=s.house.members[id],p=plots[k]
+ return scene(10)+'<h3>'+esc(d.name)+' · '+p[0]+'</h3><p>'+storyText[k]+'</p>'+button(p[1],'answer(8)','primary')+button(p[2],'answer(-3)')
+}
+function answer(n){
+ reason='羁绊';
+ const [id,k]=s.story,d=s.house.members[id]
+ d.bond=Math.max(0,Math.min(100,d.bond+n));s.story=null
+ log(d.name+' · '+plots[k][0]+'，'+plots[k][n>0?1:2]+'。羁绊 '+d.bond,'event');save()
+}
+function pair(){
+ reason='双修';
+ const d=disciple(),share=Math.floor(stat(3)/2)
+ s.day+=2;s.qi+=30;s.cult+=16;s.xp+=2*(stat(3)+5)+share
+ d.power+=2*s.house.levels[1]*(1+d.rank)+share
+ heal();log('与'+d.name+'闭关双修，两旬功效翻倍，共悟 +'+share,'heal');save()
+}
+const herbs=['百年灵芝','朱果','洗髓草','断肠花'],drugs=['洗髓丹','驻颜丹','破境丹','绝命奇毒']
+const heat=['文火','中火','武火']
+function pharmacy(){
+ const l=s.lab
+ return scene(8)+'<h3>神农丹房</h3><small>药园每旬按等级产四味灵草。每炉取主药二份、辅药一份。火候契合得两份，否则得一份。</small>'+herbs.map((x,i)=>row(x,l.herbs[i])).join('')+'<select onchange="fire=+this.value">'+heat.map((x,i)=>'<option value="'+i+'" '+(fire===i?'selected':'')+'>'+x+'</option>').join('')+'</select>'+(disciple()?memberList():'')+drugs.map((x,i)=>row(x,l.pills[i])+'<small>'+herbs[i]+'、'+herbs[(i+1)%4]+' · '+heat[i%3]+'</small><br>'+button('开炉','brew('+i+')','',l.herbs[i]<2||!l.herbs[(i+1)%4])+button(['七维 +2','赠当前弟子','外功破境','兵器淬毒'][i],'consume('+i+')','',!l.pills[i]||i===1&&!disciple())).join('')+row('奇毒剩余',l.venom+' 场')
+}
+function brew(i){
+ reason='炼丹';
+ const l=s.lab
+ l.herbs[i]-=2;l.herbs[(i+1)%4]--;l.pills[i]+=fire===i%3?2:1
+ log('丹炉开，炼成'+drugs[i],'event',8);save()
+}
+function consume(i){
+ reason='服丹';
+ const d=disciple(),id=s.gear[0]
+ if(i===0){s.stats=s.stats.map(n=>n+2);s.extra=s.extra.map(n=>n+2)}
+ if(i===1){d.bond=Math.min(100,d.bond+30);d.beauty=Math.min(100,d.beauty+20)}
+ if(i===2){
+ if(s.books[id]<10)s.books[id]++
+ else if(s.nodes.includes(-1))s.nodes[s.nodes.indexOf(-1)]=5
+ else return alert('外功和经脉均已圆满。')
+ }
+ if(i===3)s.lab.venom+=5
+ s.lab.pills[i]--;log('服丹或淬炼 · '+drugs[i],'heal');save()
+}
+function politics(){
+ const p=s.politics
+ if(!s.house)return scene(9)+'请先开宗立派。'
+ return scene(9)+'<h3>宗门争霸 · '+p.wins+' 冠</h3>'+row('护山大阵',s.house.levels[0]+' 重')+
+ (p.raid?defense():'<small>名望达 100 后，每隔 5～16 旬有人踢馆。</small>')+
+ button(p.cup?'率队参加华山大会':'距大会 '+(180-s.day%180)+' 旬','tournament()','wide primary',!p.cup)+
+ '<h3>江湖势力 · 集三页悟镇派功</h3>'+schools.map((x,i)=>row(x+' · 好感 '+p.ties[i],book(kits[i][0]).name+' '+p.pages[i]+'/3')+button('切磋拜山','visitSect('+i+',false)')+button('踢馆夺宝','visitSect('+i+',true)')).join('')
+}
+function defense(){
+ return '<h3>山门告急 · 三路强敌来袭</h3>'+button('亲自迎战','defend(false)','primary')+button('镇守弟子布阵','defend(true)','',!s.house.members.some(d=>d.station>=0))+'<small>弟子布阵需先派人镇守据点。</small>'
+}
+function team(guards=false){
+ const list=s.house.members.filter(d=>!guards||d.station>=0).map(d=>({name:d.name,score:60+d.power+10*d.skill+d.bond+d.blade})).sort((a,b)=>b.score-a.score).slice(0,3)
+ if(!guards)list.unshift({name:s.name,score:values()[7]})
+ return list
+}
+function wheel(fighters,foes,ward=0){
+ let a=0,b=0
+ while(a<fighters.length&&b<foes.length){
+ const hero=fighters[a],enemy=foes[b]
+ const hit=hero.score*(.85+pick(31)/100)+ward
+ const win=privilege('instant')||hit>=enemy.score
+ log(hero.name+' 对 '+enemy.name+' · '+Math.round(hit)+' 比 '+Math.round(enemy.score)+'，'+(win?'胜':'负'),win?'heal':'bad')
+ if(win){hero.score=Math.max(1,hero.score-enemy.score*.35);b++}
+ else{enemy.score-=hit*.35;a++}
+ }
+ return b===foes.length
+}
+function rivals(label,n,base){
+ return Array.from({length:n},(_,i)=>({name:label+' · 第'+(i+1)+'席',score:base+i*40}))
+}
+function defend(guards){
+ reason='守山';
+ const p=s.politics
+ if(!p.raid)return
+ p.raid=false;p.due=s.day+Math.max(5,16-Math.floor(s.fame/300))
+ log('护山大阵开启 · '+(guards?'镇守弟子领阵':'掌门亲征'),'event',11)
+ const won=wheel(team(guards),rivals(s.rage>20?'正道联军':'旧敌',3,140+Math.min(800,s.fame/12)),s.house.levels[0]*50)
+ s.fame=Math.max(0,s.fame+(won?50:-20));s.day++
+ log(won?'守山成功，名望 +50':'山门失守，名望 −20','event');tab=1;save()
+}
+function visitSect(i,raid){
+ reason='拜山';
+ const p=s.politics
+ s.day++;p.ties[i]+=raid?-15:5
+ const won=wheel(team(),rivals(schools[i],raid?3:1,220+i*80))
+ if(won){
+ p.pages[i]+=raid?2:1;s.fame+=15
+ log('拜山得胜，得'+schools[i]+'残页 '+(raid?2:1),'event')
+ if(p.pages[i]>=3){
+ p.pages[i]-=3;const id=kits[i][0]
+ if(s.books[id])s.xp+=30
+ else s.books[id]=1
+ log('集齐《'+book(id).name+'》，重复秘籍折为心得。','event')
+ }
+ }
+ tab=1;save()
+}
+function tournament(){
+ reason='华山大会';
+ if(!s.politics.cup)return
+ s.politics.cup=false
+ let bracket=[s.house.name,...schools,'雪岭','沧浪']
+ log('华山武林大会 · 八强抽签','event',5)
+ for(let r=0;r<3;r++){
+ const opponent=bracket[1]
+ log(['八进四','半决赛','决赛'][r]+' · 对阵'+opponent,'round')
+ if(!wheel(team(),rivals(opponent,3,300+r*260))){log('止步华山，来日再战。','bad');break}
+ const next=[s.house.name]
+ for(let i=2;i<bracket.length;i+=2)next.push(bracket[i+pick(2)])
+ bracket=next
+ if(r===2){s.politics.wins++;s.fame+=500;log('天下第一宗 · '+s.house.name,'event');record('率门人夺得天下第一宗。')}
+ }
+ s.day++;tab=1;save()
+}
+function reward(i){
+ reason='天机';
+ if(i===0)s.house.members.forEach(d=>d.bond=100)
+ if(i===1){s.lab.herbs.fill(999);s.lab.pills.fill(99)}
+ if(i===2)s.politics.raid=true
+ if(i===3)s.politics.cup=true
+ if(i>=2){$('modal').close();page=7;tab=2}
+ log(['门下羁绊已满','丹药灵草入库','有人上门踢馆','华山大会开幕'][i],'event');save()
+ if(i<2)sky()
+}
+function popup(){
+ if(!s||s.next||s.end||playing||$('modal').open||(!s.story&&!s.pending))return
+ $('content').innerHTML=s.pending?scene(s.zone)+controls():storyPanel()
+ $('content').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>$('modal').close(),true))
+ $('modal').showModal()
+}
+
+draft=rollBirth()
+if(s){migrate(s);mods=s.mods;initV4(true)}
+if(!s||s.next)try{mods=readJianghu('options',KEY+'-options')||mods}catch{}
+
+drawLandscape();render()
+</script></body></html>
