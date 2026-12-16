@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f7f4ec">
+  <meta name="description" content="Fragrance Studio 个人香水档案馆">
+  <title>Fragrance Studio · 个人香水档案馆</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="../shared/hub-nav.js" data-hub-url="../index.html" data-studio-name="Fragrance Studio"></script>
+  <script src="../shared/studio-storage.js"></script>
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">跳至内容</a>
+  <header class="masthead">
+    <div class="header-inner">
+      <a class="wordmark" href="#home">Fragrance <i>Studio</i></a>
+      <nav aria-label="主菜单">
+        <a href="#home" data-nav="home">首页</a>
+        <a href="#collection" data-nav="collection">我的香水</a>
+        <a href="#library" data-nav="library">资料馆</a>
+        <a href="#profile" data-nav="profile">香气画像</a>
+      </nav>
+      <form class="global-search" id="global-search" role="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.8"/><path d="m15 15 4.5 4.5"/></svg>
+        <input type="search" name="q" aria-label="全站搜索" placeholder="搜索香水、香材、笔记">
+      </form>
+      <a class="settings-link" href="#settings">数据管理</a>
+    </div>
+  </header>
+  <main id="main" tabindex="-1" class="shell"><p class="loading" role="status">正在打开香水档案馆…</p></main>
+  <footer class="footer"><div class="shell"><span>Fragrance Studio · 个人香水档案馆</span><a href="#settings">数据与备份</a></div></footer>
+  <div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
