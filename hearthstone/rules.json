@@ -1,0 +1,10 @@
+{
+  "build": 260263,
+  "patch": "37.2.2",
+  "verified": "2026-12-11",
+  "standardSets": ["CORE","BE","ESCAPEFROM_VIOLET_HOLD","CATACLYSM","TIME_TRAVEL","THE_LOST_CITY","EMERALD_DREAM"],
+  "standardExtra": ["BE_EVENT_100","BE_EVENT_101","BE_EVENT_102","BE_EVENT_103","BE_EVENT_104","BE_EVENT_105","BE_EVENT_106","BE_EVENT_107","BE_EVENT_108","CATA_EVENT_000","CATA_EVENT_001","CATA_EVENT_002","CATA_EVENT_110","CATA_EVENT_400","CATA_EVENT_401","CATA_EVENT_402","EDR_950","JAIL_EVENT_100","JAIL_EVENT_101","JAIL_EVENT_102","TIME_EVENT_300","TIME_EVENT_301","TIME_EVENT_997","TIME_EVENT_998","TIME_EVENT_999","TLC_EVENT_400","TLC_EVENT_402"],
+  "standardBanned": [],
+  "historicOnly": ["VANILLA","CORE_HIDDEN","HERO_SKINS","CHEAT","INITIATE"],
+  "sources": ["https://hearthstone.blizzard.com/en-us/expansions-adventures","https://hearthstone.blizzard.com/en-gb/news/24323167/3722-patch-notes","https://hearthstone.blizzard.com/en-us/news/24307311","https://api.hearthstonejson.com/v1/260263/CardDefs.base.xml"]
+}

@@ -1,0 +1,47 @@
+name: Update Hearthstone Snapshots
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Snapshot target to update
+        required: true
+        default: all
+        type: choice
+        options:
+          - all
+          - cards
+          - standard
+          - wild
+  schedule:
+    - cron: '0 4 * * 1'
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Run Hearthstone snapshot updater
+        run: python3 scripts/update-hearthstone.py --target "${{ github.event.inputs.target || 'all' }}"
+
+      - name: Commit updated snapshots
+        run: |
+          if git diff --quiet hearthstone/data/; then
+            echo "No snapshot changes to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add hearthstone/data/
+          git commit -m "chore(hearthstone): update snapshots ($(date -u +%Y-%m-%d))"
+          git push

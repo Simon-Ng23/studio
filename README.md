@@ -6,7 +6,7 @@
 
 1. **Jianghu Studio**（寒汀行·山河卷）— `./jianghu/`（已迁入）
 2. **Werewolf-Studio**（狼人杀工作室）— `./werewolf/`（已迁入）
-3. **Hearthstone-Studio**（炉石研究工具）— `./hearthstone/`（Phase 2 迁入）
+3. **Hearthstone-Studio**（炉石研究工具）— `./hearthstone/`（已迁入）
 4. **Fragrance-Studio**（个人香水档案馆）— `./fragrance/`（Phase 3 迁入）
 5. **Astrology-Studio**（个人占星工作室）— `./astrology/`（Phase 3 迁入）
 
